@@ -66,11 +66,11 @@ h2{font-size:17px;margin:22px 0 8px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;border:0;border-radius:0;background:none;min-height:60px;color:var(--sub);padding:4px}
 nav button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
-#timer{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--panel2);border-top:1px solid var(--line);padding:8px 12px;display:none;gap:8px;align-items:center;z-index:5}
-#timer.on{display:flex}
-#timer b{flex:1;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
-#timer.over b{color:var(--amber)}
-#timer button{padding:4px 10px}
+.timer{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--panel2);border-top:1px solid var(--line);padding:8px 12px;display:none;gap:8px;align-items:center;z-index:5}
+.timer.on{display:flex}
+.timer b{flex:1;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.timer.over b{color:var(--amber)}
+.timer button{padding:4px 10px}
 #flash{position:fixed;inset:0;background:var(--amber);opacity:0;pointer-events:none;z-index:20}
 #flash.on{animation:flash 1.5s}
 @keyframes flash{0%,40%,80%{opacity:.85}20%,60%,100%{opacity:0}}
@@ -79,12 +79,34 @@ nav button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--a
 #banner.plain{background:var(--panel2);color:var(--text)}
 #fx{position:fixed;inset:0;background:rgba(10,8,6,.93);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:30;overflow:hidden;padding:20px}
 #fx.on{display:flex}
+#fx>.t,#fx>.v,#fx>.d{position:relative}
 #fx .t{font-size:24px;color:var(--amber);font-weight:700;letter-spacing:.08em}
 #fx .v{font-size:76px;font-weight:800;line-height:1.1;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
 #fx .d{font-size:20px;white-space:pre-line}
 @keyframes pop{from{transform:scale(.2)}to{transform:none}}
-#fx i{position:absolute;top:-24px;width:10px;height:18px;border-radius:2px;animation:fall linear forwards}
+#fx>i{position:absolute;top:-24px;width:10px;height:18px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.pad button{min-height:62px;padding:4px;font-size:23px;font-weight:700}
+.pad button.on{border-color:var(--accent);background:#3a241b}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.steps button{font-size:19px;color:var(--sub)}
+.steps button.on{color:var(--text);font-weight:700;border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.minor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.minor button{padding:4px;font-size:15px}
+#fx .stage{position:absolute;inset:0;animation:shake .4s}
+#fx .shard{position:absolute;overflow:hidden;background:var(--bg);animation:shard 1s cubic-bezier(.5,0,.9,.6) both;will-change:transform}
+#fx .scene{position:absolute;text-align:left;transform:translate(0,0);pointer-events:none}
+#fx .scene .copy{position:absolute;padding:calc(12px + env(safe-area-inset-top)) 12px 0}
+#fx .stage svg{position:absolute;inset:0;width:100%;height:100%;animation:vanish .2s .5s both}
+#fx .stage path{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:1;animation:crack .28s ease-out both}
+#fx .late{animation-delay:.75s;animation-fill-mode:both}
+#fx .t.late,#fx .d.late{animation:appear .3s .8s both}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-7px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,1px)}}
+@keyframes crack{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vanish{to{opacity:0}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes shard{0%{transform:none}12%{transform:translate(calc(var(--x)*.12),calc(var(--x)*.02)) rotate(calc(var(--r)*.06))}100%{transform:translate(var(--x),115vh) rotate(var(--r))}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 62px;gap:3px}
 .cal .h{text-align:center;font-size:13px;color:var(--sub)}
 .cal button{padding:3px 0;min-height:56px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;border-color:transparent;background:var(--panel)}
@@ -117,7 +139,7 @@ label.f>span{display:block;color:var(--sub);font-size:14px;margin-bottom:4px}
 </head>
 <body>
 <main id="app"></main>
-<div id="timer"><b></b><button data-a="tAdd" data-n="-15">−15秒</button><button data-a="tAdd" data-n="15">＋15秒</button><button data-a="tStop">止める</button></div>
+<div id="timer" class="timer"><b></b><button data-a="tAdd" data-n="-15">−15秒</button><button data-a="tAdd" data-n="15">＋15秒</button><button data-a="tStop">止める</button></div>
 <nav id="nav"></nav>
 <div id="flash"></div>
 <div id="banner" role="status"></div>
@@ -252,7 +274,7 @@ const KT = (() => {
       return { ...base, part: w.part, items };
     });
     const goals = Array.isArray(raw.settings?.goals) ? raw.settings.goals.filter(g => g && text(g.from) && numIn(g.n, 1, 7)).map(g => ({ from: g.from, n: g.n })) : [];
-    const settings = raw.settings ? { rest: numIn(raw.settings.rest, 5, 3600) ? raw.settings.rest : null, sound: raw.settings.sound !== false, goals } : null;
+    const settings = raw.settings ? { rest: numIn(raw.settings.rest, 5, 3600) ? raw.settings.rest : null, sound: raw.settings.sound !== false, input: ['tap', 'free'].includes(raw.settings.input) ? raw.settings.input : null, fx: ['crack', 'confetti', 'none'].includes(raw.settings.fx) ? raw.settings.fx : null, goals } : null;
     return { exercises, workouts, settings };
   }
 
@@ -296,6 +318,14 @@ const TIMER_LATE_MS = 3000;            // これ以上遅れて気づいたら�
 const TIMER_HIDE_MS = 15 * 60 * 1000;  // 止め忘れたタイマーを片づける
 const EXPORT_REMIND_DAYS = 30;
 const BIG_FX_MS = 3000;
+const CRACK_FX_MS = 4200;
+const CRACK_RAYS = 9;
+const PAD_SIZE = 12;
+const BOTTOM_BARS = 140;               // タイマーとタブの高さ
+const FIRST_WEIGHT = 20;
+const DOUBLE_TAP_MS = 350;             // 重さの連打が、続けて出る回数のボタンに当たるのを防ぐ
+const INPUT_MODES = { tap: 'タップ式（大きなボタン）', free: 'まとめて表示（ボタンと数字入力）' };
+const FX_MODES = { crack: '画面が割れる', confetti: '紙吹雪', none: 'なし（帯で知らせる）' };
 const CHART_LIMIT = { day: 14, week: 20, month: 24 };
 const UNIT_NAME = { day: '日', week: '週', month: '月' };
 const METRICS = { max: '最大重量', e1rm: '推定1RM', vol: '総負荷量' };
@@ -330,7 +360,8 @@ function save(key, value) {
 }
 
 const db = {
-  settings: load('settings', { rest: DEFAULT_REST, sound: true, lastExport: '', goals: [{ from: '0000-00-00', n: DEFAULT_GOAL }] }),
+  // 前の版で保存した設定には、後から足した項目がないので初期値で補う
+  settings: { rest: DEFAULT_REST, sound: true, input: 'tap', fx: 'crack', lastExport: '', goals: [{ from: '0000-00-00', n: DEFAULT_GOAL }], ...load('settings', {}) },
   exercises: load('exercises', Object.entries(DEFAULT_EXERCISES).flatMap(([part, names]) =>
     names.map((name, i) => ({ id: `${part}-${i + 1}`, name, part, step: DEFAULT_STEP, rest: null, hidden: false })))),
   workouts: load('workouts', []),
@@ -406,17 +437,88 @@ const SOUND_TIMER = [[880, 0, .2], [880, .3, .2], [1175, .6, .5]];
 const SOUND_MID = [[784, 0, .15], [1047, .12, .35]];
 const SOUND_BIG = [[523, 0, .2], [659, .12, .2], [784, .24, .2], [1047, .36, .8]];
 
-let fxTimer = 0;
-function bigFx(title, value, detail) {
+// 画面を破片に切り分けて落とす。中心 (cx, cy) から放射状にヒビを入れ、破片ごとに今の画面の写しを切り抜いて見せる
+function shatterHtml(cx, cy) {
+  const W = innerWidth, H = innerHeight, far = Math.hypot(W, H) * 1.5;
+  const at = (k, radius) => {
+    const angle = (k + (Math.random() - .5) * .5) / CRACK_RAYS * Math.PI * 2, r = radius * (.75 + Math.random() * .5);
+    return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+  };
+  const rings = [H * .13, H * .34, far].map(radius => Array.from({ length: CRACK_RAYS }, (_, k) => at(k, radius)));
+  const polygons = [];
+  for (let k = 0; k < CRACK_RAYS; k++) {
+    const n = (k + 1) % CRACK_RAYS;
+    polygons.push([[cx, cy], rings[0][k], rings[0][n]]);
+    for (let r = 1; r < rings.length; r++) polygons.push([rings[r - 1][k], rings[r][k], rings[r][n], rings[r - 1][n]]);
+  }
+  const scene = sceneHtml();
+  const shards = polygons.map(points => {
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    const x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys)), x1 = Math.min(W, Math.max(...xs)), y1 = Math.min(H, Math.max(...ys));
+    if (x1 <= x0 || y1 <= y0) return '';
+    const clip = points.map(p => `${(p[0] - x0).toFixed(1)}px ${(p[1] - y0).toFixed(1)}px`).join(',');
+    const side = (x0 + x1) / 2 - cx, delay = .45 + Math.random() * .25;
+    // 破片の大きさだけを描かせる（画面全体の層を重ねると、iPhone のメモリを使いすぎるため）
+    return `<div class="shard" style="left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;clip-path:polygon(${clip});--x:${side * .7 + (Math.random() - .5) * 80}px;--r:${(Math.random() - .5) * 140}deg;animation-delay:${delay}s"><div class="scene" style="left:${-x0}px;top:${-y0}px;width:${W}px;height:${H}px">${scene}</div></div>`;
+  }).join('');
+  const line = points => `<path pathLength="1" d="M${points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}"/>`;
+  const cracks = rings[0].map((p, k) => line([[cx, cy], p, rings[1][k], rings[2][k]])).join('') + rings.slice(0, 2).map(ring => line([...ring, ring[0]])).join('');
+  return `<div class="stage">${shards}<svg>${cracks}</svg></div>`;
+}
+function sceneHtml() {
+  const app = $('#app'), rect = app.getBoundingClientRect(), copy = app.cloneNode(true);
+  copy.removeAttribute('id');
+  copy.className = 'copy';
+  copy.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px`;
+  // 画面の外にある種目は、高さだけ残して中身を省く
+  const originals = app.querySelectorAll('.item');
+  copy.querySelectorAll('.item').forEach((card, i) => {
+    const r = originals[i].getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { card.innerHTML = ''; card.style.height = r.height + 'px'; }
+  });
+  const box = document.createElement('div');
+  box.append(copy, $('#timer').cloneNode(true), $('#nav').cloneNode(true));
+  box.querySelectorAll('*').forEach(el => { el.removeAttribute('id'); el.removeAttribute('data-a'); el.removeAttribute('data-f'); });
+  return box.innerHTML;
+}
+function playCrack() {
+  if (!audio || !db.settings.sound) return;
+  const t = audio.currentTime, len = .5, buffer = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 4;
+  const noise = audio.createBufferSource(), high = audio.createBiquadFilter(), osc = audio.createOscillator(), gain = audio.createGain();
+  noise.buffer = buffer;
+  high.type = 'highpass';
+  high.frequency.value = 1800;
+  noise.connect(high).connect(audio.destination);
+  noise.start(t);
+  // 端末を振動させられない代わりの、低い衝撃音
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.exponentialRampToValueAtTime(45, t + .3);
+  gain.gain.setValueAtTime(.9, t);
+  gain.gain.exponentialRampToValueAtTime(.001, t + .4);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + .4);
+}
+
+let fxTimer = 0, fxOpenedAt = 0;
+function bigFx(title, value, detail, origin) {
+  // origin があるのは最大重量の更新だけ。設定の「なし」を、週の目標達成には効かせない
+  if (origin && db.settings.fx === 'none') { notice(`${title} ${value}`); return play(SOUND_MID); }
   const colors = ['#d97757', '#f0b45a', '#efefef', '#eb6263'];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const confetti = calm ? '' : Array.from({ length: 60 }, (_, i) =>
+  const crack = !!origin && db.settings.fx === 'crack' && !calm;
+  const confetti = calm || crack ? '' : Array.from({ length: 60 }, (_, i) =>
     `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-duration:${1.4 + Math.random() * 1.6}s;animation-delay:${Math.random() * .6}s"></i>`).join('');
-  $('#fx').innerHTML = `${confetti}<div class="t">${esc(title)}</div><div class="v">${esc(value)}</div><div class="d">${esc(detail)}</div>`;
+  const late = crack ? ' late' : '';
+  const shatter = crack ? shatterHtml(origin.x, origin.y) : '';
+  $('#fx').innerHTML = `${confetti}<div class="t${late}">${esc(title)}</div><div class="v${late}">${esc(value)}</div><div class="d${late}">${esc(detail)}</div>${shatter}`;
   $('#fx').classList.add('on');
-  play(SOUND_BIG);
+  fxOpenedAt = Date.now();
+  if (crack) playCrack();
+  play(crack ? SOUND_BIG.map(([freq, at, len]) => [freq, at + .75, len]) : SOUND_BIG);
   clearTimeout(fxTimer);
-  fxTimer = setTimeout(closeFx, BIG_FX_MS);
+  fxTimer = setTimeout(closeFx, crack ? CRACK_FX_MS : BIG_FX_MS);
 }
 function closeFx() { clearTimeout(fxTimer); $('#fx').classList.remove('on'); $('#fx').innerHTML = ''; }
 
@@ -527,10 +629,36 @@ function rowHtml(i, j, recs) {
   const note = rec ? (rec.level === 1 ? '↑ 前回超え' : `★ ${rec.kind} 更新`) : changed ? `前回 ${prev.w}kg × ${prev.r}` : '';
   const hit = ui.hit && ui.hit.i === i && ui.hit.j === j;
   return `<div class="set${s.done ? ' done' : ''}${hit ? ' hit' : ''}" id="s-${i}-${j}"><span class="no">${setLabel(it, j)}</span>
-    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${s.w ?? '—'}<small>kg</small> × ${s.r ?? '—'}<small>回</small>${note ? `<span class="note">${esc(note)}</span>` : ''}</button>
+    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${s.w ?? '—'}<small>kg</small> × <span data-step="r">${s.r ?? '—'}<small>回</small></span>${note ? `<span class="note">${esc(note)}</span>` : ''}</button>
     <button class="chk" data-a="check" data-i="${i}" data-j="${j}" aria-label="${s.done ? '記録を取り消す' : '記録する'}">✓</button></div>`;
 }
+// タップ式: 重さ → 回数の順に大きなボタンを出し、回数を押した時点で記録する
+function tapEditorHtml(i, j) {
+  const it = session().items[i], s = it.sets[j], ex = exercise(it.exId), at = `data-i="${i}" data-j="${j}"`, step = ui.edit.step || 'w';
+  const list = step === 'w' ? weightPad(it, s, ex.step) : repsPad(previousSet(it, j)?.r ?? 10, s.r);
+  const by = step === 'w' ? ex.step : 1;
+  return `<div class="editor"><div class="steps"><button data-a="step" data-v="w" class="${step === 'w' ? 'on' : ''}">${s.w ?? '—'}kg</button><button data-a="step" data-v="r" class="${step === 'r' ? 'on' : ''}">${s.r ?? '—'}回</button></div>
+    <div class="pad">${list.map(v => `<button data-a="tap" data-f2="${step}" data-v="${v}" ${at} class="${v === s[step] ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div class="minor"><button data-a="bump" data-f2="${step}" data-n="${-by}" ${at}>−${by}</button><button data-a="freeInput">数字で入力</button><button data-a="bump" data-f2="${step}" data-n="${by}" ${at}>＋${by}</button></div>
+    ${setTools(s, at)}</div>`;
+}
+// 使ったことのある重さを優先し、足りない分は今の重さの前後を刻みで埋める
+function weightPad(it, s, step) {
+  const used = [...new Set(KT.setsOf(db.workouts, it.exId).concat(it.sets).map(x => x.w).filter(w => w !== null))];
+  const base = s.w ?? used[0] ?? FIRST_WEIGHT;
+  const picked = new Set(used.sort((a, b) => Math.abs(a - base) - Math.abs(b - base)).slice(0, WEIGHT_CHIPS));
+  picked.add(base);
+  for (let n = 1; picked.size < PAD_SIZE && n <= PAD_SIZE; n++) [base + step * n, base - step * n].forEach(w => { if (w > 0 && picked.size < PAD_SIZE) picked.add(Math.round(w * 100) / 100); });
+  return [...picked].sort((a, b) => a - b);
+}
+function repsPad(prev, now) {
+  let first = Math.max(1, prev - 5);
+  if (now !== null && (now < first || now >= first + PAD_SIZE)) first = Math.max(1, now - 5);
+  return Array.from({ length: PAD_SIZE }, (_, n) => first + n);
+}
+const setTools = (s, at) => `<div class="row"><button class="grow" data-a="drop" ${at}>${s.drop ? 'ドロップを外す' : 'ドロップにする'}</button><button class="grow bad" data-a="delSet" ${at}>セットを削除</button></div>`;
 function editorHtml(i, j) {
+  if (db.settings.input === 'tap' && !ui.edit.free) return tapEditorHtml(i, j);
   const it = session().items[i], s = it.sets[j], ex = exercise(it.exId), at = `data-i="${i}" data-j="${j}"`;
   const used = [...new Set(KT.setsOf(db.workouts, it.exId).concat(it.sets).map(x => x.w).filter(w => w !== null))];
   const weights = used.sort((a, b) => Math.abs(a - (s.w ?? 0)) - Math.abs(b - (s.w ?? 0))).slice(0, WEIGHT_CHIPS).sort((a, b) => a - b);
@@ -540,7 +668,7 @@ function editorHtml(i, j) {
   const step = (f, by, label) => `<div class="step"><button data-a="bump" data-f2="${f}" data-n="${-by}" ${at}>−${by}</button><input data-f="${f}" ${at} inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f] ?? ''}" aria-label="${label}"><button data-a="bump" data-f2="${f}" data-n="${by}" ${at}>＋${by}</button></div>`;
   return `<div class="editor"><div class="sub">重さ（kg）</div>${step('w', ex.step, '重さ')}${chips(weights, 'w', s.w)}
     <div class="sub">回数</div>${step('r', 1, '回数')}${chips(reps, 'r', s.r)}
-    <div class="row"><button class="grow" data-a="drop" ${at}>${s.drop ? 'ドロップを外す' : 'ドロップにする'}</button><button class="grow bad" data-a="delSet" ${at}>セットを削除</button></div></div>`;
+    ${setTools(s, at)}</div>`;
 }
 function viewSession() {
   const s = session(), past = !!ui.past, recs = KT.judgeWorkout(db.workouts, s, isDone);
@@ -702,12 +830,16 @@ function viewStats() {
 }
 
 // ===== 画面: 設定 =====
+const options = (list, now) => Object.entries(list).map(([v, n]) => `<option value="${v}" ${v === now ? 'selected' : ''}>${n}</option>`).join('');
 function viewSettings() {
   const s = db.settings, days = s.lastExport ? KT.daysBetween(s.lastExport, today()) : null;
   const remind = db.workouts.length && (days === null || days > EXPORT_REMIND_DAYS);
   return `<h1>設定</h1><div class="card">
     <label class="f"><span>週の目標回数（筋トレとランの合計。今週から反映）</span><select data-f="goal">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option ${n === KT.goalFor(s.goals, KT.weekStart(today())) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="f"><span>インターバルの初期値（秒）</span><input data-f="rest" inputmode="numeric" value="${s.rest}"></label>
+    <label class="f"><span>セットの入力方法</span><select data-f="option" data-k="input">${options(INPUT_MODES, s.input)}</select></label>
+    <label class="f"><span>最大重量を更新したときの演出</span><select data-f="option" data-k="fx">${options(FX_MODES, s.fx)}</select></label>
+    <button style="width:100%;margin-bottom:12px" data-a="tryFx">演出を試す</button>
     <label class="row"><input type="checkbox" data-f="sound" ${s.sound ? 'checked' : ''}><span>音を鳴らす</span></label></div>
     <button style="width:100%" data-a="sheet" data-t="exList">種目の管理</button>
     <h2>データ</h2><div class="card stack"><div>${remind ? '<span class="tag">書き出しましょう</span> ' : ''}最後の書き出し: ${s.lastExport ? `${dateLabel(s.lastExport)}（${days}日前）` : 'まだ'}</div>
@@ -791,6 +923,14 @@ function refreshRow(i, j) {
   const s = session().items[i].sets[j];
   document.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', +b.dataset.v === s[b.dataset.f2]));
 }
+const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(Math.max(r.top + r.height / 2, 0), innerHeight) }; };
+// 開いた入力欄が下のタイマーやタブに隠れるときは、行が見える範囲で上へずらす
+function revealEditor() {
+  const editor = $('.editor');
+  if (!editor) return;
+  const hidden = editor.getBoundingClientRect().bottom - (innerHeight - BOTTOM_BARS), room = editor.previousElementSibling.getBoundingClientRect().top - 8;
+  if (hidden > 0) scrollBy(0, Math.min(hidden, room));
+}
 function openSheet(sheet) { ui.sheet = sheet; render(true); }
 function closeSheet() { ui.sheet = ui.sheet?.parent || null; render(true); }
 function changeSet(i, j, key, value) {
@@ -807,7 +947,8 @@ const A = {
   ui(d) { ui[d.k] = d.v; ui.pickBar = ui.pickLine = null; render(); },
   sheet(d) { openSheet({ t: d.t }); },
   close: closeSheet,
-  fxClose: closeFx,
+  fxClose() { if (Date.now() - fxOpenedAt > DOUBLE_TAP_MS) closeFx(); },
+  tryFx() { unlockAudio(); bigFx('最大重量 更新！', '72.5kg', '（お試し）\n70kg → 72.5kg', { x: innerWidth / 2, y: innerHeight * .4 }); },
 
   start(d) { beginLive(newSession(d.part, today(), true)); render(true); },
   open(d) {
@@ -825,15 +966,31 @@ const A = {
     render();
     document.querySelectorAll('.item')[ui.open].scrollIntoView({ block: 'start' });
   },
-  edit(d) {
+  edit(d, target) {
     const same = ui.edit && ui.edit.i === +d.i && ui.edit.j === +d.j;
-    ui.edit = same ? null : { i: +d.i, j: +d.j };
+    ui.edit = same ? null : { i: +d.i, j: +d.j, step: target.closest('[data-step]') ? 'r' : 'w' };
+    render();
+    revealEditor();
+  },
+  step(d) { ui.edit.step = d.v; render(); },
+  freeInput() { ui.edit.free = true; render(); revealEditor(); },
+  tap(d) {
+    const i = +d.i, j = +d.j;
+    if (d.f2 === 'w') {
+      changeSet(i, j, 'w', +d.v);
+      Object.assign(ui.edit, { step: 'r', at: Date.now() });
+      return render();
+    }
+    if (Date.now() - (ui.edit.at || 0) < DOUBLE_TAP_MS) return;
+    changeSet(i, j, 'r', +d.v);
+    if (!session().items[i].sets[j].done) return A.check(d);
+    ui.edit = null; // 記録済みのセットは、値を直して閉じるだけ
     render();
   },
   check(d) {
     const i = +d.i, j = +d.j, it = session().items[i], s = it.sets[j];
     if (s.done) { s.done = false; s.at = 0; saveSession(); return render(); }
-    if (!validSet(s)) { ui.edit = { i, j }; notice('重さと回数を入れてください', true); return render(); }
+    if (!validSet(s)) { ui.edit = { i, j, step: s.w === null ? 'w' : 'r' }; notice('重さと回数を入れてください', true); return render(); }
     s.done = true;
     s.at = Date.now();
     it.skip = false;
@@ -849,7 +1006,7 @@ const A = {
     saveSession();
     render();
     if (!rec) return;
-    if (rec.level === 3) bigFx('最大重量 更新！', `${rec.to}kg`, `${exercise(it.exId).name}\n${rec.from}kg → ${rec.to}kg\n${signed(Math.round((rec.to - rec.from) * 100) / 100)}kg`);
+    if (rec.level === 3) bigFx('最大重量 更新！', `${rec.to}kg`, `${exercise(it.exId).name}\n${rec.from}kg → ${rec.to}kg\n${signed(Math.round((rec.to - rec.from) * 100) / 100)}kg`, centerOf($(`#s-${i}-${j}`)));
     if (rec.level === 2) { notice(`自己ベスト！ ${rec.kind} ${rec.from} → ${rec.to}${rec.unit}`); play(SOUND_MID); }
   },
   set(d) { changeSet(+d.i, +d.j, d.f2, +d.v); render(); },
@@ -1017,7 +1174,7 @@ function applyData(exercises, workouts, settings, message) {
   }
   Object.assign(db, { exercises, workouts });
   if (settings) {
-    db.settings = { ...db.settings, rest: settings.rest ?? db.settings.rest, sound: settings.sound, goals: settings.goals.length ? settings.goals : db.settings.goals };
+    db.settings = { ...db.settings, rest: settings.rest ?? db.settings.rest, sound: settings.sound, input: settings.input ?? db.settings.input, fx: settings.fx ?? db.settings.fx, goals: settings.goals.length ? settings.goals : db.settings.goals };
     save('settings', db.settings);
   }
   if (db.draft && db.draft.items.some(it => !exercises.some(e => e.id === it.exId))) { db.draft = null; save('draft', null); }
@@ -1041,11 +1198,12 @@ const F = {
     save('settings', db.settings);
   },
   rest(v) { const n = num(v); if (n >= 5 && n <= 3600) { db.settings.rest = Math.round(n); save('settings', db.settings); } },
+  option(v, d) { db.settings[d.k] = v; save('settings', db.settings); },
   sound(v, d, el) { db.settings.sound = el.checked; save('settings', db.settings); },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
-  if (el && !el.disabled) A[el.dataset.a](el.dataset);
+  if (el && !el.disabled) A[el.dataset.a](el.dataset, e.target);
 });
 document.addEventListener('input', e => {
   const el = e.target;
