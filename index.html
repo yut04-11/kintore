@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>トレラン</title>
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="トレラン">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#111;--panel:#191919;--panel2:#242424;--line:#383838;--text:#efefef;--sub:#a6a6a6;--accent:#d97757;--amber:#f0b45a;--bad:#eb6263;--back:#338ced;--chest:#e76624;--legs:#00a888;--run:#9c9c9c;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:16px;line-height:1.5;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:52px;padding:8px 14px;cursor:pointer}
+button:active{filter:brightness(1.3)}
+button:disabled{opacity:.4}
+button.main{background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
+button.plain{background:none;border-color:transparent;color:var(--sub)}
+button.bad{color:var(--bad)}
+input,select{background:#0c0c0c;border:1px solid var(--line);border-radius:10px;min-height:52px;padding:8px 12px;width:100%;min-width:0}
+input[type=checkbox]{width:28px;min-height:28px;accent-color:var(--accent)}
+#app{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 0}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:17px;margin:22px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row>.grow{flex:1;min-width:0}
+.sub{color:var(--sub);font-size:14px}
+.big{font-size:30px;font-weight:700;line-height:1.2}
+.stack{display:flex;flex-direction:column;gap:8px}
+.left{text-align:left}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:8px;flex:none}
+.tag{font-size:13px;background:var(--amber);color:#111;border-radius:6px;padding:1px 7px;font-weight:700}
+.pips{display:flex;gap:6px;margin-top:10px}
+.pips i{flex:1;height:10px;border-radius:5px;background:var(--panel2)}
+.pips i.on{background:var(--accent)}
+.itemhead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;text-align:left;min-height:52px}
+.itemhead b{flex:1;font-size:17px;min-width:0}
+.item.skip{opacity:.5}
+.set{display:flex;gap:8px;align-items:center;margin-top:8px;border-radius:12px}
+.set .no{width:24px;text-align:center;color:var(--sub);flex:none}
+.set .val{flex:1;min-width:0;text-align:left;font-size:21px;color:#8b8b8b;padding:6px 10px;line-height:1.25}
+.set .val small{font-size:14px}
+.set .val .note{display:block;font-size:13px}
+.set.done .val{color:var(--text);font-weight:700;border-color:var(--accent)}
+.set.done .note{color:var(--amber)}
+.set .chk{width:72px;min-height:60px;font-size:24px;flex:none;color:var(--sub)}
+.set.done .chk{background:var(--accent);border-color:var(--accent);color:#111}
+.set.hit{animation:hit .8s}
+@keyframes hit{0%{background:var(--amber)}100%{background:transparent}}
+.item.glow{animation:glow 1.4s}
+@keyframes glow{0%,60%{box-shadow:0 0 0 3px var(--amber),0 0 28px var(--amber)}100%{box-shadow:none}}
+.editor{background:#0c0c0c;border-radius:12px;padding:10px;margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+.chips button{padding:4px;font-size:18px}
+.chips button.on{border-color:var(--accent);background:#3a241b;font-weight:700}
+.step{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;margin-bottom:8px}
+.step input{text-align:center;font-size:22px;font-weight:700}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tools button{padding:4px;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:60px;color:var(--sub);padding:4px}
+nav button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
+#timer{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--panel2);border-top:1px solid var(--line);padding:8px 12px;display:none;gap:8px;align-items:center;z-index:5}
+#timer.on{display:flex}
+#timer b{flex:1;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+#timer.over b{color:var(--amber)}
+#timer button{padding:4px 10px}
+#flash{position:fixed;inset:0;background:var(--amber);opacity:0;pointer-events:none;z-index:20}
+#flash.on{animation:flash 1.5s}
+@keyframes flash{0%,40%,80%{opacity:.85}20%,60%,100%{opacity:0}}
+#banner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));background:var(--amber);color:#111;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;transform:translateY(-200%);transition:transform .25s;z-index:15;pointer-events:none}
+#banner.on{transform:none}
+#banner.plain{background:var(--panel2);color:var(--text)}
+#fx{position:fixed;inset:0;background:rgba(10,8,6,.93);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:30;overflow:hidden;padding:20px}
+#fx.on{display:flex}
+#fx .t{font-size:24px;color:var(--amber);font-weight:700;letter-spacing:.08em}
+#fx .v{font-size:76px;font-weight:800;line-height:1.1;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+#fx .d{font-size:20px;white-space:pre-line}
+@keyframes pop{from{transform:scale(.2)}to{transform:none}}
+#fx i{position:absolute;top:-24px;width:10px;height:18px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 62px;gap:3px}
+.cal .h{text-align:center;font-size:13px;color:var(--sub)}
+.cal button{padding:3px 0;min-height:56px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;border-color:transparent;background:var(--panel)}
+.cal button.out{opacity:.35}
+.cal button.today{border-color:var(--accent)}
+.cal .marks{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.cal .marks .dot{margin:0;width:11px;height:11px}
+.cal .wk{font-size:14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:2px}
+.cal .wk i{height:6px;border-radius:3px;background:var(--accent);margin-top:4px;align-self:flex-end}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:8px 0}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;padding:4px;font-size:15px}
+.seg button.on{border-color:var(--accent);background:#3a241b;font-weight:700}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--sub);font-size:12px}
+.readout{min-height:26px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--sub);font-weight:400;font-size:13px}
+summary{padding:12px 0;color:var(--sub)}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;color:var(--sub);font-size:14px;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){
+  .set.hit,.item.glow,#fx .v{animation:none}
+  #flash.on{animation:none;opacity:.5}
+  #banner{transition:none}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="timer"><b></b><button data-a="tAdd" data-n="-15">−15秒</button><button data-a="tAdd" data-n="15">＋15秒</button><button data-a="tStop">止める</button></div>
+<nav id="nav"></nav>
+<div id="flash"></div>
+<div id="banner" role="status"></div>
+<div id="fx" data-a="fxClose"></div>
+<script>
+'use strict';
+
+// ===== 計算（画面と分けて、コンソールから KT.〜 で試せるようにする） =====
+const KT = (() => {
+  const DAY_START_HOUR = 4;      // 夜のジムが日をまたぐため、この時刻までは前の日とみなす
+  const E1RM_MAX_REPS = 12;      // 回数が多いと推定の誤差が大きい
+  const EPLEY_DIVISOR = 30;
+
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+  const weekStart = s => addDays(s, -((toDate(s).getDay() + 6) % 7));
+  const workoutDate = now => { const d = new Date(now); d.setHours(d.getHours() - DAY_START_HOUR); return ymd(d); };
+
+  const volume = sets => sets.reduce((sum, s) => sum + s.w * s.r, 0);
+  const workoutVolume = w => (w.items || []).reduce((sum, it) => sum + volume(it.sets), 0);
+  const e1rm = (w, r) => r === 1 ? w : r > 1 && r <= E1RM_MAX_REPS ? w * (1 + r / EPLEY_DIVISOR) : 0;
+  const pace = (km, sec) => { const p = Math.round(sec / km); return `${Math.floor(p / 60)}:${pad(p % 60)}`; };
+
+  const orderKey = w => `${w.date}|${String(w.startedAt || 0).padStart(15, '0')}`;
+  const compareKey = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  const sortWorkouts = list => list.slice().sort((a, b) => compareKey(orderKey(a), orderKey(b)));
+  const before = (workouts, target) => workouts.filter(w => w.id !== target.id && orderKey(w) < orderKey(target));
+  const setsOf = (workouts, exId) => workouts.flatMap(w => (w.items || []).filter(it => it.exId === exId).flatMap(it => it.sets));
+  const lastItem = (workouts, exId) => {
+    for (const w of sortWorkouts(workouts).reverse()) {
+      const item = (w.items || []).find(it => it.exId === exId);
+      if (item) return { item, workout: w };
+    }
+    return null;
+  };
+
+  // 新しい順の記録から、次にやる種目の並びを作る。直近の回になかった種目は、元の並びの位置に足す
+  function templateIds(recent) {
+    const ids = recent[0].items.map(it => it.exId);
+    recent.slice(1).forEach(w => w.items.forEach((it, i) => {
+      if (ids.includes(it.exId)) return;
+      const prev = i ? ids.indexOf(w.items[i - 1].exId) : -1;
+      ids.splice(prev + 1, 0, it.exId);
+    }));
+    return ids;
+  }
+
+  // past: 今日より前のセット、today: 今日の前のセット、same: 前回の同じセット（どれもドロップセットを除く）
+  function judge(past, today, same, set) {
+    if (set.drop || !past.length) return null;
+    const all = past.concat(today);
+    const maxW = Math.max(...all.map(s => s.w));
+    if (set.w > maxW) return { level: 3, kind: '最大重量', from: maxW, to: set.w, unit: 'kg' };
+    const sameWeight = all.filter(s => s.w === set.w).map(s => s.r);
+    if (sameWeight.length && set.r > Math.max(...sameWeight)) return { level: 2, kind: `${set.w}kgの回数`, from: Math.max(...sameWeight), to: set.r, unit: '回' };
+    const best = Math.max(...all.map(s => e1rm(s.w, s.r)));
+    const now = e1rm(set.w, set.r);
+    if (best > 0 && now > best) return { level: 2, kind: '推定1RM', from: round1(best), to: round1(now), unit: 'kg' };
+    if (same && ((set.w > same.w && set.r >= same.r) || (set.w === same.w && set.r > same.r))) return { level: 1, kind: '前回超え' };
+    return null;
+  }
+  const round1 = n => Math.round(n * 10) / 10;
+
+  // 戻り値のキーは「種目の番号-セットの番号」
+  function judgeWorkout(workouts, target, isDone = () => true) {
+    const prior = before(workouts, target);
+    const result = {};
+    (target.items || []).forEach((it, i) => {
+      const past = setsOf(prior, it.exId).filter(s => !s.drop);
+      const last = lastItem(prior, it.exId);
+      const lastSets = last ? last.item.sets.filter(s => !s.drop) : [];
+      const today = [];
+      let n = 0;
+      it.sets.forEach((s, j) => {
+        if (s.drop) return;
+        const same = lastSets[n++];
+        if (!isDone(s)) return;
+        const rec = judge(past, today, same, s);
+        if (rec) result[`${i}-${j}`] = rec;
+        today.push(s);
+      });
+    });
+    return result;
+  }
+
+  const goalFor = (goals, week) => goals.filter(g => g.from <= week).reduce((a, g) => !a || g.from >= a.from ? g : a, null)?.n ?? goals[0].n;
+  const weekDays = (workouts, week) => new Set(workouts.filter(w => weekStart(w.date) === week).map(w => w.date)).size;
+  function streak(workouts, goals, today) {
+    const days = {};
+    workouts.forEach(w => { (days[weekStart(w.date)] ??= new Set()).add(w.date); });
+    const met = week => (days[week]?.size || 0) >= goalFor(goals, week);
+    let week = weekStart(today);
+    let count = met(week) ? 1 : 0; // 今週は未達成でも途切れた扱いにしない
+    for (week = addDays(week, -7); met(week); week = addDays(week, -7)) count++;
+    return count;
+  }
+
+  // 読み込むファイルを確かめ、知っている項目だけを取り出す。おかしければ理由を投げる
+  function normalize(raw, partIds) {
+    const fail = msg => { throw new Error(msg); };
+    if (!raw || raw.app !== 'kintore') fail('このアプリで書き出したファイルではありません');
+    if (!Array.isArray(raw.exercises) || !Array.isArray(raw.workouts)) fail('種目か記録のデータがありません');
+    const numIn = (v, min, max) => typeof v === 'number' && isFinite(v) && v >= min && v <= max;
+    const text = v => typeof v === 'string' ? v : '';
+    const exercises = raw.exercises.map((e, i) => {
+      if (!e || !text(e.id) || !text(e.name) || !partIds.includes(e.part)) fail(`${i + 1}番目の種目が正しくありません`);
+      return { id: e.id, name: e.name, part: e.part, step: numIn(e.step, 0.01, 100) ? e.step : 2.5, rest: numIn(e.rest, 5, 3600) ? e.rest : null, hidden: !!e.hidden };
+    });
+    const ids = new Set(exercises.map(e => e.id));
+    const workouts = raw.workouts.map((w, i) => {
+      const where = `${i + 1}番目の記録`;
+      if (!w || !text(w.id) || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || ymd(toDate(w.date)) !== w.date) fail(`${where}の日付が正しくありません`);
+      const base = { id: w.id, date: w.date, type: w.type, startedAt: numIn(w.startedAt, 0, 1e14) ? w.startedAt : 0, endedAt: numIn(w.endedAt, 0, 1e14) ? w.endedAt : 0, memo: text(w.memo) };
+      if (w.type === 'run') {
+        if (!numIn(w.km, 0.01, 1000) || !numIn(w.sec, 1, 1e6)) fail(`${where}（${w.date} ラン）の数字が正しくありません`);
+        return { ...base, part: 'run', km: w.km, sec: w.sec };
+      }
+      if (w.type !== 'gym' || !partIds.includes(w.part) || !Array.isArray(w.items)) fail(`${where}（${w.date}）の形が正しくありません`);
+      const items = w.items.map(it => {
+        if (!it || !ids.has(it.exId) || !Array.isArray(it.sets)) fail(`${where}（${w.date}）に知らない種目があります`);
+        return {
+          exId: it.exId, memo: text(it.memo),
+          sets: it.sets.map(s => {
+            if (!s || !numIn(s.w, 0, 2000) || !numIn(s.r, 1, 1000)) fail(`${where}（${w.date}）の重さか回数が正しくありません`);
+            return { w: s.w, r: s.r, drop: !!s.drop, at: numIn(s.at, 0, 1e14) ? s.at : 0 };
+          }),
+        };
+      });
+      return { ...base, part: w.part, items };
+    });
+    const goals = Array.isArray(raw.settings?.goals) ? raw.settings.goals.filter(g => g && text(g.from) && numIn(g.n, 1, 7)).map(g => ({ from: g.from, n: g.n })) : [];
+    const settings = raw.settings ? { rest: numIn(raw.settings.rest, 5, 3600) ? raw.settings.rest : null, sound: raw.settings.sound !== false, goals } : null;
+    return { exercises, workouts, settings };
+  }
+
+  // 同じ名前の種目は同じものとみなし、すでにある記録（同じ id）は足さない
+  function merge(current, incoming, newId) {
+    const exercises = current.exercises.slice();
+    const map = {};
+    incoming.exercises.forEach(e => {
+      const same = exercises.find(x => x.name === e.name);
+      if (same) { map[e.id] = same.id; return; }
+      const id = exercises.some(x => x.id === e.id) ? newId() : e.id;
+      map[e.id] = id;
+      exercises.push({ ...e, id });
+    });
+    const known = new Set(current.workouts.map(w => w.id));
+    const added = incoming.workouts.filter(w => !known.has(w.id))
+      .map(w => w.items ? { ...w, items: w.items.map(it => ({ ...it, exId: map[it.exId] })) } : w);
+    return { exercises, workouts: sortWorkouts(current.workouts.concat(added)), addedCount: added.length };
+  }
+
+  return { ymd, toDate, addDays, daysBetween, weekStart, workoutDate, volume, workoutVolume, e1rm, pace, sortWorkouts, before, setsOf, lastItem, templateIds, judge, judgeWorkout, goalFor, weekDays, streak, normalize, merge, round1 };
+})();
+window.KT = KT;
+
+// ===== 定数と保存 =====
+const PARTS = [
+  { id: 'back', name: '背中・二頭' },
+  { id: 'legs', name: '脚・腹' },
+  { id: 'chest', name: '胸・肩・三頭' },
+  { id: 'run', name: 'ラン' },
+];
+const GYM_PARTS = PARTS.filter(p => p.id !== 'run');
+const PART_IDS = GYM_PARTS.map(p => p.id);
+const DEFAULT_STEP = 2.5;
+const DEFAULT_REST = 120;
+const DEFAULT_GOAL = 4;
+const DEFAULT_SET_COUNT = 3;
+const WEIGHT_CHIPS = 8;
+const TEMPLATE_WORKOUTS = 3;           // 1回飛ばした種目も次に出せるよう、直近のこの回数分から種目を集める
+const TIMER_LATE_MS = 3000;            // これ以上遅れて気づいたら、離れていたとみなして知らせない
+const TIMER_HIDE_MS = 15 * 60 * 1000;  // 止め忘れたタイマーを片づける
+const EXPORT_REMIND_DAYS = 30;
+const BIG_FX_MS = 3000;
+const CHART_LIMIT = { day: 14, week: 20, month: 24 };
+const UNIT_NAME = { day: '日', week: '週', month: '月' };
+const METRICS = { max: '最大重量', e1rm: '推定1RM', vol: '総負荷量' };
+
+const DEFAULT_EXERCISES = {
+  back: ['ベントオーバーロー', 'デッドリフト', 'ラットプルダウン', 'ラットプルダウン（クローズ）', 'ローイング（手のひらを上に）', 'ローイング（手のひらを下に）', 'インクラインダンベルカール', 'プリチャーカール', 'EZバーカール', 'ハンマーカール（上腕筋）'],
+  legs: ['レッグカール', 'レッグエクステンション', 'シーテッドレッグプレス', 'アブドミナル'],
+  chest: ['ベンチプレス', 'ペックフライ', 'リアデルトフライ', 'インクラインダンベルプレス', 'チェストプレス', 'ショルダープレス', 'サイドレイズ', 'ケーブルプレス（外側頭重視）', 'ケーブルプレス（長頭重視）', 'ライイングエクステンション'],
+};
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function load(key, fallback) {
+  const text = localStorage.getItem('kt.' + key);
+  if (text === null) return fallback;
+  try { return JSON.parse(text); } catch (e) {
+    // 壊れた中身を上書きで失わないよう、別の名前で残す
+    localStorage.setItem(`kt.broken.${key}.${Date.now()}`, text);
+    console.error(`kt.${key} を読めませんでした`, e);
+    return fallback;
+  }
+}
+function save(key, value) {
+  try {
+    if (value === null) localStorage.removeItem('kt.' + key);
+    else localStorage.setItem('kt.' + key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.error(e);
+    notice('保存できませんでした。設定から書き出してください', true);
+    return false;
+  }
+}
+
+const db = {
+  settings: load('settings', { rest: DEFAULT_REST, sound: true, lastExport: '', goals: [{ from: '0000-00-00', n: DEFAULT_GOAL }] }),
+  exercises: load('exercises', Object.entries(DEFAULT_EXERCISES).flatMap(([part, names]) =>
+    names.map((name, i) => ({ id: `${part}-${i + 1}`, name, part, step: DEFAULT_STEP, rest: null, hidden: false })))),
+  workouts: load('workouts', []),
+  draft: load('draft', null),
+};
+const ui = {
+  tab: 'rec', sheet: null, past: null, open: 0, edit: null, hit: null,
+  month: KT.workoutDate(new Date()).slice(0, 7),
+  unit: 'week', part: 'all', exId: null, metric: 'max', pickBar: null, pickLine: null, exPart: 'chest',
+};
+
+// ===== 小さな道具 =====
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const today = () => KT.workoutDate(new Date());
+const part = id => PARTS.find(p => p.id === id);
+const exercise = id => db.exercises.find(e => e.id === id) || { id, name: '（消えた種目）', part: 'chest', step: DEFAULT_STEP, rest: null };
+const kg = n => n.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+const signed = n => (n > 0 ? '＋' : n < 0 ? '−' : '±') + kg(Math.abs(n));
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+const dateLabel = s => `${md(s)}（${'日月火水木金土'[KT.toDate(s).getDay()]}）`;
+const dot = id => `<span class="dot" style="--c:var(--${id})"></span>`;
+const isDone = s => s.done;
+const restOf = ex => ex.rest || db.settings.rest;
+const session = () => ui.past || db.draft;
+const saveSession = () => { if (!ui.past) save('draft', db.draft); };
+function num(text) {
+  const t = String(text).normalize('NFKC').replace(',', '.').trim();
+  if (t === '') return null;
+  const n = Number(t);
+  return isFinite(n) && n >= 0 ? n : null;
+}
+const validSet = s => s.w !== null && s.w <= 2000 && Number.isInteger(s.r) && s.r >= 1 && s.r <= 1000;
+const mmss = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
+let noticeTimer = 0;
+function notice(text, plain) {
+  const el = $('#banner');
+  el.textContent = text;
+  el.className = plain ? 'on plain' : 'on';
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { el.classList.remove('on'); }, 2600);
+}
+
+// ===== 音・演出・画面を消さない =====
+let audio = null;
+function unlockAudio() {
+  // iPhone では、タップの中で用意した音だけが後から鳴らせる
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx || !db.settings.sound) return;
+  if (!audio) {
+    audio = new Ctx();
+    // 流している音楽を止めず、重ねて鳴らすための指定（効き目は実機で未確認）
+    if (navigator.audioSession) navigator.audioSession.type = 'transient';
+  }
+  if (audio.state !== 'running') audio.resume().catch(e => console.warn('音を用意できません', e));
+}
+function play(notes) {
+  if (!audio || !db.settings.sound) return;
+  notes.forEach(([freq, at, len]) => {
+    const osc = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime + at;
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.5, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + len);
+  });
+}
+const SOUND_TIMER = [[880, 0, .2], [880, .3, .2], [1175, .6, .5]];
+const SOUND_MID = [[784, 0, .15], [1047, .12, .35]];
+const SOUND_BIG = [[523, 0, .2], [659, .12, .2], [784, .24, .2], [1047, .36, .8]];
+
+let fxTimer = 0;
+function bigFx(title, value, detail) {
+  const colors = ['#d97757', '#f0b45a', '#efefef', '#eb6263'];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const confetti = calm ? '' : Array.from({ length: 60 }, (_, i) =>
+    `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-duration:${1.4 + Math.random() * 1.6}s;animation-delay:${Math.random() * .6}s"></i>`).join('');
+  $('#fx').innerHTML = `${confetti}<div class="t">${esc(title)}</div><div class="v">${esc(value)}</div><div class="d">${esc(detail)}</div>`;
+  $('#fx').classList.add('on');
+  play(SOUND_BIG);
+  clearTimeout(fxTimer);
+  fxTimer = setTimeout(closeFx, BIG_FX_MS);
+}
+function closeFx() { clearTimeout(fxTimer); $('#fx').classList.remove('on'); $('#fx').innerHTML = ''; }
+
+let wakeLock = null;
+async function keepAwake() {
+  const want = !!db.draft && document.visibilityState === 'visible';
+  if (!want) { if (wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); } return; }
+  if (wakeLock && !wakeLock.released) return;
+  if (!navigator.wakeLock) return;
+  // 省電力モードなどで断られても、記録には影響しないので続ける
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { console.warn('画面を点けたままにできません', e); }
+}
+document.addEventListener('visibilitychange', () => { keepAwake(); tick(); });
+
+// ===== インターバルタイマー（終了時刻から計算するので、離れて戻っても正しい） =====
+function startTimer(sec) { db.draft.timer = { endAt: Date.now() + sec * 1000, fired: false }; }
+function tick() {
+  const el = $('#timer'), timer = db.draft?.timer;
+  if (timer && Date.now() - timer.endAt > TIMER_HIDE_MS) { db.draft.timer = null; save('draft', db.draft); }
+  const active = db.draft?.timer;
+  el.classList.toggle('on', !!active);
+  if (!active) return;
+  const left = active.endAt - Date.now();
+  el.classList.toggle('over', left <= 0);
+  el.querySelector('b').textContent = left > 0 ? mmss(Math.ceil(left / 1000)) : '＋' + mmss(Math.floor(-left / 1000));
+  if (left <= 0 && !active.fired && document.visibilityState === 'visible') {
+    active.fired = true;
+    save('draft', db.draft);
+    if (-left < TIMER_LATE_MS) {
+      play(SOUND_TIMER);
+      const flash = $('#flash');
+      flash.classList.add('on');
+      setTimeout(() => flash.classList.remove('on'), 1500);
+    }
+  }
+}
+setInterval(tick, 250);
+
+// ===== 記録の作成 =====
+function newItem(exId, workouts) {
+  const last = KT.lastItem(workouts, exId);
+  const sets = last ? last.item.sets.map(s => ({ w: s.w, r: s.r, drop: s.drop, done: false, at: 0 }))
+    : Array.from({ length: DEFAULT_SET_COUNT }, () => ({ w: null, r: null, drop: false, done: false, at: 0 }));
+  return { exId, memo: '', skip: false, sets };
+}
+function newSession(partId, date, live) {
+  const base = { id: uid(), type: 'gym', date, part: partId, startedAt: live ? Date.now() : KT.toDate(date).getTime() + 43200000, memo: '', timer: null };
+  const prior = KT.before(db.workouts, base);
+  const recent = KT.sortWorkouts(prior).reverse().filter(w => w.part === partId && w.items).slice(0, TEMPLATE_WORKOUTS);
+  const ids = recent.length ? KT.templateIds(recent) : db.exercises.filter(e => e.part === partId).map(e => e.id);
+  base.items = ids.filter(id => !exercise(id).hidden).map(id => newItem(id, prior));
+  return base;
+}
+function beginLive(draft) {
+  db.draft = draft;
+  Object.assign(ui, { tab: 'rec', sheet: null, past: null, open: 0, edit: null });
+  save('draft', draft);
+  unlockAudio();
+  keepAwake();
+}
+const cleanItems = s => s.items.map(it => ({ exId: it.exId, memo: it.memo, sets: it.sets.filter(isDone).map(({ w, r, drop, at }) => ({ w, r, drop, at })) })).filter(it => it.sets.length);
+const sessionVolume = s => s.items.reduce((sum, it) => sum + KT.volume(it.sets.filter(isDone)), 0);
+function putWorkout(w) {
+  const next = KT.sortWorkouts(db.workouts.filter(x => x.id !== w.id).concat(w));
+  if (!save('workouts', next)) return false;
+  db.workouts = next;
+  return true;
+}
+function goalReached(run) {
+  const week = KT.weekStart(today()), goal = KT.goalFor(db.settings.goals, week);
+  const beforeCount = KT.weekDays(db.workouts, week);
+  if (!run()) return false;
+  const count = KT.weekDays(db.workouts, week);
+  if (beforeCount < goal && count >= goal) {
+    unlockAudio();
+    bigFx('今週の目標達成！', `${count}回`, `${KT.streak(db.workouts, db.settings.goals, today())}週連続`);
+  }
+  return true;
+}
+
+// ===== 画面: 記録 =====
+function viewHome() {
+  const t = today(), week = KT.weekStart(t), goal = KT.goalFor(db.settings.goals, week);
+  const count = KT.weekDays(db.workouts, week), weeks = KT.streak(db.workouts, db.settings.goals, t);
+  const lastOf = id => db.workouts.filter(w => w.part === id).reduce((a, w) => w.date > a ? w.date : a, '');
+  const lasts = PARTS.map(p => ({ ...p, last: lastOf(p.id) }));
+  const next = db.workouts.length ? lasts.reduce((a, p) => p.last < a.last ? p : a) : null;
+  const ago = d => { if (!d) return 'まだ記録なし'; const n = KT.daysBetween(d, t); return n <= 0 ? '今日' : `${n}日前`; };
+  const left = goal - count;
+  return `<h1>今日はどこをやる？</h1>
+  <div class="card"><div class="row"><div class="grow"><div class="sub">連続達成</div><div class="big">${weeks}<small>週</small></div></div>
+    <div class="grow"><div class="sub">今週</div><div class="big">${count}<small>／${goal}回</small></div></div></div>
+    <div class="pips">${Array.from({ length: goal }, (_, i) => `<i class="${i < count ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="sub" style="margin-top:8px">${left > 0 ? `あと${left}回で、${weeks + 1}週連続` : '今週の目標は達成済み'}</div></div>
+  <div class="stack">${lasts.map(p => `<button class="left" data-a="${p.id === 'run' ? 'runNew' : 'start'}" data-part="${p.id}"><div class="row">${dot(p.id)}<b class="grow">${p.name}</b>${next && next.id === p.id ? '<span class="tag">次</span>' : ''}<span class="sub">${ago(p.last)}</span></div></button>`).join('')}
+  <button data-a="sheet" data-t="copy">過去の日をコピー</button></div>`;
+}
+
+function setLabel(it, j) { return it.sets[j].drop ? 'D' : it.sets.slice(0, j + 1).filter(s => !s.drop).length; }
+function previousSet(it, j) {
+  if (it.sets[j].drop) return null;
+  const last = KT.lastItem(KT.before(db.workouts, session()), it.exId);
+  return last ? last.item.sets.filter(s => !s.drop)[setLabel(it, j) - 1] || null : null;
+}
+function rowHtml(i, j, recs) {
+  const it = session().items[i], s = it.sets[j], prev = previousSet(it, j), rec = recs[`${i}-${j}`];
+  const changed = prev && (prev.w !== s.w || prev.r !== s.r);
+  const note = rec ? (rec.level === 1 ? '↑ 前回超え' : `★ ${rec.kind} 更新`) : changed ? `前回 ${prev.w}kg × ${prev.r}` : '';
+  const hit = ui.hit && ui.hit.i === i && ui.hit.j === j;
+  return `<div class="set${s.done ? ' done' : ''}${hit ? ' hit' : ''}" id="s-${i}-${j}"><span class="no">${setLabel(it, j)}</span>
+    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${s.w ?? '—'}<small>kg</small> × ${s.r ?? '—'}<small>回</small>${note ? `<span class="note">${esc(note)}</span>` : ''}</button>
+    <button class="chk" data-a="check" data-i="${i}" data-j="${j}" aria-label="${s.done ? '記録を取り消す' : '記録する'}">✓</button></div>`;
+}
+function editorHtml(i, j) {
+  const it = session().items[i], s = it.sets[j], ex = exercise(it.exId), at = `data-i="${i}" data-j="${j}"`;
+  const used = [...new Set(KT.setsOf(db.workouts, it.exId).concat(it.sets).map(x => x.w).filter(w => w !== null))];
+  const weights = used.sort((a, b) => Math.abs(a - (s.w ?? 0)) - Math.abs(b - (s.w ?? 0))).slice(0, WEIGHT_CHIPS).sort((a, b) => a - b);
+  const base = previousSet(it, j)?.r ?? s.r ?? 10;
+  const reps = Array.from({ length: 8 }, (_, n) => Math.max(1, base - 3) + n);
+  const chips = (list, f, now) => list.length ? `<div class="chips">${list.map(v => `<button data-a="set" data-f2="${f}" data-v="${v}" ${at} class="${v === now ? 'on' : ''}">${v}</button>`).join('')}</div>` : '';
+  const step = (f, by, label) => `<div class="step"><button data-a="bump" data-f2="${f}" data-n="${-by}" ${at}>−${by}</button><input data-f="${f}" ${at} inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f] ?? ''}" aria-label="${label}"><button data-a="bump" data-f2="${f}" data-n="${by}" ${at}>＋${by}</button></div>`;
+  return `<div class="editor"><div class="sub">重さ（kg）</div>${step('w', ex.step, '重さ')}${chips(weights, 'w', s.w)}
+    <div class="sub">回数</div>${step('r', 1, '回数')}${chips(reps, 'r', s.r)}
+    <div class="row"><button class="grow" data-a="drop" ${at}>${s.drop ? 'ドロップを外す' : 'ドロップにする'}</button><button class="grow bad" data-a="delSet" ${at}>セットを削除</button></div></div>`;
+}
+function viewSession() {
+  const s = session(), past = !!ui.past, recs = KT.judgeWorkout(db.workouts, s, isDone);
+  const cards = s.items.map((it, i) => {
+    const ex = exercise(it.exId), done = it.sets.filter(isDone).length, open = ui.open === i, all = done === it.sets.length && done > 0;
+    const head = `<button class="itemhead" data-a="open" data-i="${i}"><span class="dot" style="--c:var(--${ex.part})"></span><b>${esc(ex.name)}</b><span class="sub">${it.skip ? '飛ばす' : all ? '✓ 完了' : `${done}／${it.sets.length}`}</span></button>`;
+    if (!open) return `<section class="card item${it.skip ? ' skip' : ''}">${head}</section>`;
+    const rows = it.sets.map((_, j) => rowHtml(i, j, recs) + (ui.edit && ui.edit.i === i && ui.edit.j === j ? editorHtml(i, j) : '')).join('');
+    const glow = ui.hit && ui.hit.i === i && ui.hit.level >= 2;
+    return `<section class="card item${it.skip ? ' skip' : ''}${glow ? ' glow' : ''}">${head}${rows}
+      ${all && i < s.items.length - 1 ? `<button class="main" style="width:100%;margin-top:10px" data-a="nextItem" data-i="${i}">次の種目へ</button>` : ''}
+      <div class="tools"><button data-a="addSet" data-i="${i}">＋セット</button><button data-a="addSet" data-i="${i}" data-drop="1">＋ドロップ</button><button data-a="skip" data-i="${i}">${it.skip ? 'やる' : '今日は飛ばす'}</button>
+      <button data-a="move" data-i="${i}" data-n="-1" ${i ? '' : 'disabled'}>↑ 上へ</button><button data-a="move" data-i="${i}" data-n="1" ${i < s.items.length - 1 ? '' : 'disabled'}>↓ 下へ</button><button class="bad" data-a="delItem" data-i="${i}">外す</button></div>
+      <input style="margin-top:8px" data-f="itemMemo" data-i="${i}" value="${esc(it.memo)}" placeholder="メモ" aria-label="種目のメモ"></section>`;
+  }).join('');
+  return `<div class="row"><h1 class="grow">${dot(s.part)}${part(s.part).name}</h1><span class="sub">${dateLabel(s.date)}</span></div>
+    <div class="row" style="margin-bottom:10px"><span class="sub">総負荷量</span><b id="vol" style="font-size:20px">${kg(sessionVolume(s))}kg</b></div>
+    ${past ? `<label class="f"><span>日付</span><input type="date" data-f="pastDate" value="${s.date}" max="${today()}"></label>` : ''}
+    ${cards}
+    <div class="stack"><button data-a="sheet" data-t="pick">＋ 種目を追加</button>
+    <button class="main" data-a="${past ? 'savePast' : 'finish'}">${past ? '保存' : '終了'}</button>
+    <button class="plain" data-a="${past ? 'cancelPast' : 'discard'}">${past ? '変更をやめる' : 'この記録を捨てる'}</button></div>`;
+}
+
+// ===== 画面: カレンダー =====
+function viewCalendar() {
+  const first = ui.month + '-01', start = KT.weekStart(first), t = today();
+  const monthEnd = KT.ymd(new Date(+ui.month.slice(0, 4), +ui.month.slice(5), 0));
+  const byDate = {};
+  db.workouts.forEach(w => { (byDate[w.date] ??= []).push(w); });
+  const weeks = [];
+  for (let w = start; w <= monthEnd; w = KT.addDays(w, 7)) {
+    const days = Array.from({ length: 7 }, (_, i) => KT.addDays(w, i));
+    weeks.push({ days, vol: days.reduce((sum, d) => sum + (byDate[d] || []).reduce((a, x) => a + KT.workoutVolume(x), 0), 0) });
+  }
+  const max = Math.max(1, ...weeks.map(w => w.vol));
+  const inMonth = db.workouts.filter(w => w.date.startsWith(ui.month));
+  return `<div class="row" style="margin-bottom:8px"><button data-a="month" data-n="-1" aria-label="前の月">◀</button><h1 class="grow" style="text-align:center;margin:0">${+ui.month.slice(0, 4)}年${+ui.month.slice(5)}月</h1><button data-a="month" data-n="1" aria-label="次の月">▶</button></div>
+  <div class="cal">${[...'月火水木金土日', '週の合計'].map(h => `<div class="h">${h}</div>`).join('')}
+  ${weeks.map(w => w.days.map(d => `<button class="${d.startsWith(ui.month) ? '' : 'out'}${d === t ? ' today' : ''}" data-a="day" data-d="${d}" aria-label="${dateLabel(d)}"><span>${+d.slice(8)}</span><span class="marks">${[...new Set((byDate[d] || []).map(x => x.part))].map(dot).join('')}</span></button>`).join('')
+    + `<div class="wk">${w.vol ? `${kg(w.vol / 1000)}t<i style="width:${Math.max(4, w.vol / max * 58)}px"></i>` : '<span class="sub">—</span>'}</div>`).join('')}</div>
+  <div class="legend">${PARTS.map(p => `<span>${dot(p.id)}${p.name}</span>`).join('')}</div>
+  <div class="card row"><div class="grow"><div class="sub">この月に行った日</div><div class="big">${new Set(inMonth.map(w => w.date)).size}<small>日</small></div></div><div class="grow"><div class="sub">総負荷量</div><div class="big">${kg(inMonth.reduce((a, w) => a + KT.workoutVolume(w), 0) / 1000)}<small>t</small></div></div></div>`;
+}
+function workoutHtml(w, actions) {
+  const recs = KT.judgeWorkout(db.workouts, w), at = `data-id="${esc(w.id)}"`;
+  const body = w.type === 'run' ? `<div class="big">${w.km}<small>km</small></div><div>${mmss(w.sec)}（${KT.pace(w.km, w.sec)}／km）</div>`
+    : `<div class="sub">総負荷量 ${kg(KT.workoutVolume(w))}kg</div>` + w.items.map((it, i) => `<div style="margin-top:10px"><b>${esc(exercise(it.exId).name)}</b><div>${it.sets.map((s, j) => {
+      const rec = recs[`${i}-${j}`];
+      return `<span style="white-space:nowrap">${s.drop ? 'D ' : ''}${s.w}×${s.r}${rec && rec.level > 1 ? ' <span class="tag">★</span>' : ''}</span>`;
+    }).join('、 ')}</div>${it.memo ? `<div class="sub">${esc(it.memo)}</div>` : ''}</div>`).join('');
+  return `<div class="card"><div class="row">${dot(w.part)}<b class="grow">${part(w.part).name}</b></div>${body}${w.memo ? `<div class="sub" style="margin-top:8px">${esc(w.memo)}</div>` : ''}
+    ${actions ? `<div class="row" style="margin-top:12px"><button class="grow" data-a="editW" ${at}>編集</button>${w.type === 'gym' ? `<button class="grow" data-a="copyW" ${at}>今日にコピー</button>` : ''}<button class="bad" data-a="delW" ${at}>削除</button></div>` : ''}</div>`;
+}
+
+// ===== 画面: 分析 =====
+function bucketOf(date) { return ui.unit === 'day' ? date : ui.unit === 'week' ? KT.weekStart(date) : date.slice(0, 7); }
+function bucketLabel(b) { return ui.unit === 'month' ? `${+b.slice(0, 4)}年${+b.slice(5)}月` : ui.unit === 'week' ? `${md(b)}の週` : dateLabel(b); }
+const axisLabel = b => ui.unit === 'month' ? `${+b.slice(5)}月` : md(b);
+function nextBucket(b) {
+  if (ui.unit === 'week') return KT.addDays(b, 7);
+  const [y, m] = b.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+}
+// 週・月は記録のない期間も0として並べる。日は記録のある日だけを並べる
+function barData() {
+  const map = {};
+  db.workouts.forEach(w => (w.items || []).forEach(it => {
+    const p = exercise(it.exId).part;
+    if (ui.part !== 'all' && ui.part !== p) return;
+    const b = map[bucketOf(w.date)] ??= {};
+    b[p] = (b[p] || 0) + KT.volume(it.sets);
+  }));
+  let keys = Object.keys(map).sort();
+  if (keys.length && ui.unit !== 'day') {
+    const all = [], end = bucketOf(today());
+    for (let b = keys[0]; b <= end; b = nextBucket(b)) all.push(b);
+    keys = all;
+  }
+  return keys.slice(-CHART_LIMIT[ui.unit]).map(b => ({ b, parts: map[b] || {}, total: Object.values(map[b] || {}).reduce((a, v) => a + v, 0) }));
+}
+function lineData() {
+  const map = {};
+  db.workouts.forEach(w => (w.items || []).filter(it => it.exId === ui.exId).forEach(it => {
+    const main = it.sets.filter(s => !s.drop);
+    const v = ui.metric === 'vol' ? KT.volume(it.sets) : Math.max(0, ...main.map(s => ui.metric === 'max' ? s.w : KT.e1rm(s.w, s.r)));
+    if (!v) return;
+    const b = bucketOf(w.date);
+    map[b] = ui.metric === 'vol' ? (map[b] || 0) + v : Math.max(map[b] || 0, v);
+  }));
+  return Object.keys(map).sort().slice(-CHART_LIMIT[ui.unit]).map(b => ({ b, total: KT.round1(map[b]) }));
+}
+const CH = { w: 350, h: 190, l: 44, r: 10, t: 10, b: 24 };
+function niceStep(range) {
+  const raw = range / 3, pow = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map(n => n * pow).find(n => n >= raw);
+}
+function frame(data, lo, hi, step, xOf, marks, action, pick) {
+  const y = v => CH.t + (hi - v) / (hi - lo) * (CH.h - CH.t - CH.b);
+  let grid = '';
+  for (let v = lo; v <= hi + step / 1000; v += step) grid += `<line x1="${CH.l}" x2="${CH.w - CH.r}" y1="${y(v)}" y2="${y(v)}" stroke="#333"/><text x="${CH.l - 6}" y="${y(v) + 4}" text-anchor="end">${hi >= 10000 ? kg(v / 1000) + 't' : kg(v)}</text>`;
+  const every = Math.ceil(data.length / 6), slot = (CH.w - CH.l - CH.r) / data.length;
+  const labels = data.map((d, i) => (data.length - 1 - i) % every ? '' : `<text x="${xOf(i)}" y="${CH.h - 6}" text-anchor="middle">${axisLabel(d.b)}</text>`).join('');
+  const hits = data.map((d, i) => `<rect x="${CH.l + slot * i}" y="0" width="${slot}" height="${CH.h}" fill="${i === pick ? 'rgba(255,255,255,.07)' : 'transparent'}" data-a="${action}" data-n="${i}"><title>${esc(bucketLabel(d.b))} ${kg(d.total)}kg</title></rect>`).join('');
+  return `<svg viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="グラフ。数字は下の表にもあります">${grid}${marks(y)}${labels}${hits}</svg>`;
+}
+const slotX = n => i => CH.l + (CH.w - CH.l - CH.r) / n * (i + .5);
+function barChart(data, pick) {
+  const top = Math.max(1, ...data.map(d => d.total)), step = niceStep(top), hi = Math.ceil(top / step) * step;
+  const xOf = slotX(data.length), width = Math.min(24, (CH.w - CH.l - CH.r) / data.length - 2);
+  return frame(data, 0, hi, step, xOf, y => data.map((d, i) => {
+    const list = GYM_PARTS.filter(p => d.parts[p.id]);
+    let sum = 0;
+    return list.map((p, n) => {
+      const y0 = y(sum); sum += d.parts[p.id];
+      const y1 = y(sum), isTop = n === list.length - 1, x = xOf(i) - width / 2;
+      const bottom = y0 - (n ? 2 : 0), h = Math.max(1, bottom - y1), r = isTop ? Math.min(4, h, width / 2) : 0;
+      return `<path fill="var(--${p.id})" d="M${x},${bottom}V${bottom - h + r}q0,${-r} ${r},${-r}h${width - 2 * r}q${r},0 ${r},${r}V${bottom}z"/>`;
+    }).join('');
+  }).join(''), 'pickBar', pick);
+}
+function lineChart(data, pick) {
+  const vals = data.map(d => d.total), min = Math.min(...vals), max = Math.max(...vals);
+  const step = niceStep(Math.max(max - min, max * .1, 1)), lo = Math.max(0, Math.floor(min / step) * step - (min === max ? step : 0)), hi = Math.max(lo + step, Math.ceil(max / step) * step + (min === max ? step : 0));
+  const xOf = slotX(data.length), color = `var(--${exercise(ui.exId).part})`;
+  return frame(data, lo, hi, step, xOf, y => `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${data.map((d, i) => `${xOf(i)},${y(d.total)}`).join(' ')}"/>`
+    + data.map((d, i) => `<circle cx="${xOf(i)}" cy="${y(d.total)}" r="${i === pick ? 6 : 4}" fill="${color}" stroke="#191919" stroke-width="2"/>`).join(''), 'pickLine', pick);
+}
+function headline(data, name) {
+  const last = data[data.length - 1], prev = data[data.length - 2], now = last.b === bucketOf(today()) && ui.unit !== 'day';
+  const head = `${bucketLabel(last.b)}の${name}は${kg(last.total)}kg${now ? '（途中）' : ''}`;
+  return prev ? `${head}<br><span class="sub">ひとつ前（${axisLabel(prev.b)}）は${kg(prev.total)}kg、差は${signed(KT.round1(last.total - prev.total))}kg</span>` : head;
+}
+const seg = (key, list) => `<div class="seg">${list.map(([v, n]) => `<button data-a="ui" data-k="${key}" data-v="${v}" class="${ui[key] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+function chartCard(data, name, draw, pick) {
+  if (!data.length) return '<div class="card sub">まだ記録がありません</div>';
+  const at = pick !== null && pick < data.length ? pick : data.length - 1, d = data[at];
+  const detail = d.parts && ui.part === 'all' ? `<div class="sub">${GYM_PARTS.filter(p => d.parts[p.id]).map(p => `${p.name} ${kg(d.parts[p.id])}`).join('／')}</div>` : '';
+  return `<div class="card"><div>${headline(data, name)}</div><div class="readout" style="margin-top:8px">${bucketLabel(d.b)}: ${kg(d.total)}kg</div>${detail}${draw(data, at)}
+    <details><summary>数字の表を見る</summary>${table(['期間', 'kg'], data.slice().reverse().map(x => [bucketLabel(x.b), kg(x.total)]))}</details></div>`;
+}
+function viewStats() {
+  const used = db.exercises.filter(e => KT.setsOf(db.workouts, e.id).length);
+  if (!used.some(e => e.id === ui.exId)) ui.exId = used[0]?.id ?? null;
+  const bests = used.map(e => {
+    const sets = KT.setsOf(db.workouts, e.id).filter(s => !s.drop);
+    if (!sets.length) return null;
+    const top = sets.reduce((a, s) => s.w > a.w || (s.w === a.w && s.r > a.r) ? s : a), rm = Math.max(...sets.map(s => KT.e1rm(s.w, s.r)));
+    return [esc(e.name), `${top.w}×${top.r}`, rm ? kg(rm) : '—'];
+  }).filter(Boolean);
+  return `<h1>分析</h1>${seg('unit', Object.entries(UNIT_NAME))}
+    <h2>部位ごとの総負荷量</h2>${seg('part', [['all', '全部'], ['back', '背中'], ['legs', '脚'], ['chest', '胸']])}
+    ${ui.part === 'all' ? `<div class="legend">${GYM_PARTS.map(p => `<span>${dot(p.id)}${p.name}</span>`).join('')}</div>` : ''}
+    ${chartCard(barData(), '総負荷量', barChart, ui.pickBar)}
+    <h2>種目ごとの伸び</h2>${used.length ? `<select data-f="exId" aria-label="種目" style="margin-bottom:8px">${GYM_PARTS.map(p => `<optgroup label="${p.name}">${used.filter(e => e.part === p.id).map(e => `<option value="${esc(e.id)}" ${e.id === ui.exId ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</optgroup>`).join('')}</select>${seg('metric', Object.entries(METRICS))}` : ''}
+    ${chartCard(lineData(), METRICS[ui.metric], lineChart, ui.pickLine)}
+    <h2>自己ベスト</h2><div class="card">${bests.length ? table(['種目', '最大重量', '推定1RM'], bests) : '<span class="sub">まだ記録がありません</span>'}</div>`;
+}
+
+// ===== 画面: 設定 =====
+function viewSettings() {
+  const s = db.settings, days = s.lastExport ? KT.daysBetween(s.lastExport, today()) : null;
+  const remind = db.workouts.length && (days === null || days > EXPORT_REMIND_DAYS);
+  return `<h1>設定</h1><div class="card">
+    <label class="f"><span>週の目標回数（筋トレとランの合計。今週から反映）</span><select data-f="goal">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option ${n === KT.goalFor(s.goals, KT.weekStart(today())) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="f"><span>インターバルの初期値（秒）</span><input data-f="rest" inputmode="numeric" value="${s.rest}"></label>
+    <label class="row"><input type="checkbox" data-f="sound" ${s.sound ? 'checked' : ''}><span>音を鳴らす</span></label></div>
+    <button style="width:100%" data-a="sheet" data-t="exList">種目の管理</button>
+    <h2>データ</h2><div class="card stack"><div>${remind ? '<span class="tag">書き出しましょう</span> ' : ''}最後の書き出し: ${s.lastExport ? `${dateLabel(s.lastExport)}（${days}日前）` : 'まだ'}</div>
+    <div class="sub">記録はこの端末の中だけにあります。消えたときのために、ときどき書き出してください。</div>
+    <button data-a="export">書き出す</button><button data-a="importPick">読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+}
+
+// ===== 重ねて開く画面 =====
+const back = title => `<div class="row"><button class="plain" data-a="close" aria-label="戻る">◀ 戻る</button><h1 class="grow" style="margin:0">${title}</h1></div><div style="height:12px"></div>`;
+const field = (label, inner) => `<label class="f"><span>${label}</span>${inner}</label>`;
+const SHEETS = {
+  copy() {
+    const list = KT.sortWorkouts(db.workouts).reverse().filter(w => w.type === 'gym');
+    return back('コピーする日を選ぶ') + (list.length ? `<div class="stack">${list.map(w => `<button class="left" data-a="copyW" data-id="${esc(w.id)}"><div class="row">${dot(w.part)}<b class="grow">${dateLabel(w.date)} ${part(w.part).name}</b><span class="sub">${kg(KT.workoutVolume(w))}kg</span></div></button>`).join('')}</div>` : '<div class="card sub">まだ記録がありません</div>');
+  },
+  pick() {
+    const used = new Set(session().items.map(it => it.exId));
+    const order = GYM_PARTS.slice().sort((a, b) => (b.id === session().part) - (a.id === session().part));
+    return back('種目を追加') + `<button style="width:100%" data-a="exForm">＋ 新しい種目を作る</button>` + order.map(p => {
+      const list = db.exercises.filter(e => e.part === p.id && !e.hidden && !used.has(e.id));
+      return list.length ? `<h2>${dot(p.id)}${p.name}</h2><div class="stack">${list.map(e => `<button class="left" data-a="addItem" data-id="${esc(e.id)}">${esc(e.name)}</button>`).join('')}</div>` : '';
+    }).join('');
+  },
+  day(sh) {
+    const list = db.workouts.filter(w => w.date === sh.d);
+    const add = sh.d <= today() ? `<h2>この日に記録を追加</h2><div class="stack">${PARTS.map(p => `<button class="left" data-a="addPast" data-part="${p.id}" data-d="${sh.d}">${dot(p.id)}${p.name}</button>`).join('')}</div>` : '';
+    return back(dateLabel(sh.d)) + (list.map(w => workoutHtml(w, true)).join('') || '<div class="card sub">記録はありません</div>') + add;
+  },
+  run(sh) {
+    return back('ラン') + `<div class="card">${field('日付', `<input type="date" data-f="run" data-k="date" value="${sh.date}" max="${today()}">`)}${field('距離（km）', `<input data-f="run" data-k="km" inputmode="decimal" value="${sh.km}" placeholder="5.0">`)}
+      <div class="row"><div class="grow">${field('分', `<input data-f="run" data-k="min" inputmode="numeric" value="${sh.min}" placeholder="30">`)}</div><div class="grow">${field('秒', `<input data-f="run" data-k="sec" inputmode="numeric" value="${sh.sec}" placeholder="0">`)}</div></div>
+      ${field('メモ', `<input data-f="run" data-k="memo" value="${esc(sh.memo)}">`)}<div class="big" id="pace">${paceText(sh)}</div></div><button class="main" style="width:100%" data-a="saveRun">保存</button>`;
+  },
+  summary(sh) {
+    const w = db.workouts.find(x => x.id === sh.id), vol = KT.workoutVolume(w), recs = KT.judgeWorkout(db.workouts, w);
+    const last = KT.sortWorkouts(KT.before(db.workouts, w)).reverse().find(x => x.part === w.part && x.items);
+    const diff = last ? vol - KT.workoutVolume(last) : 0, week = KT.weekStart(today());
+    const list = Object.entries(recs).filter(([, r]) => r.level > 1).map(([key, r]) => `<div style="margin-top:8px"><span class="tag">★</span> <b>${esc(exercise(w.items[key.split('-')[0]].exId).name)}</b><br>${esc(r.kind)} ${r.from} → ${r.to}${r.unit}</div>`).join('');
+    return `<h1>おつかれさま！</h1><div class="card"><div class="sub">今日の総負荷量</div><div class="big">${kg(vol)}<small>kg</small></div>${last ? `<div class="sub">前回の${part(w.part).name}（${md(last.date)}）より ${signed(diff)}kg</div>` : ''}</div>
+      <div class="card"><b>更新した記録</b>${list || '<div class="sub">今日はなし。続けたことが次の更新につながります</div>'}</div>
+      <div class="card row"><div class="grow"><div class="sub">今週</div><div class="big">${KT.weekDays(db.workouts, week)}<small>／${KT.goalFor(db.settings.goals, week)}回</small></div></div><div class="grow"><div class="sub">連続達成</div><div class="big">${KT.streak(db.workouts, db.settings.goals, today())}<small>週</small></div></div></div>
+      <button class="main" style="width:100%" data-a="close">閉じる</button>`;
+  },
+  exList() {
+    return back('種目の管理') + `<button style="width:100%" data-a="exForm">＋ 新しい種目を作る</button>` + GYM_PARTS.map(p => `<h2>${dot(p.id)}${p.name}</h2><div class="stack">${db.exercises.filter(e => e.part === p.id).map(e => `<button class="left" data-a="exForm" data-id="${esc(e.id)}"><div class="row"><span class="grow">${esc(e.name)}</span><span class="sub">${e.hidden ? '非表示' : `${restOf(e)}秒`}</span></div></button>`).join('')}</div>`).join('');
+  },
+  exForm(sh) {
+    const e = sh.ex;
+    return back(sh.isNew ? '新しい種目' : '種目の編集') + `<div class="card">${field('名前', `<input data-f="ex" data-k="name" value="${esc(e.name)}">`)}
+      ${field('部位', `<select data-f="ex" data-k="part">${GYM_PARTS.map(p => `<option value="${p.id}" ${p.id === e.part ? 'selected' : ''}>${p.name}</option>`).join('')}</select>`)}
+      ${field('重さの刻み（＋−ボタンの幅、kg）', `<input data-f="ex" data-k="step" inputmode="decimal" value="${e.step}">`)}
+      ${field(`インターバル（秒。空なら初期値の${db.settings.rest}秒）`, `<input data-f="ex" data-k="rest" inputmode="numeric" value="${e.rest ?? ''}">`)}
+      <label class="row"><input type="checkbox" data-f="ex" data-k="hidden" ${e.hidden ? 'checked' : ''}><span>非表示にする（記録は残る）</span></label></div><button class="main" style="width:100%" data-a="saveEx">保存</button>`;
+  },
+  import(sh) {
+    return back('読み込み') + `<div class="card">記録 ${sh.data.workouts.length}件、種目 ${sh.data.exercises.length}件のファイルです。</div><div class="stack"><button class="main" data-a="importAdd">今のデータに追加する</button><button class="bad" data-a="importReplace">今のデータを消して置き換える</button></div>`;
+  },
+};
+function runValues(sh) {
+  const km = num(sh.km), sec = (num(sh.min) ?? 0) * 60 + (num(sh.sec) ?? 0);
+  return km && km <= 1000 && sec >= 1 && sec < 1e6 ? { km, sec: Math.round(sec) } : null;
+}
+function paceText(sh) { const v = runValues(sh); return v ? `${KT.pace(v.km, v.sec)}<small>／km</small>` : '<span class="sub">距離と時間を入れるとペースが出ます</span>'; }
+
+// ===== 描画 =====
+const TABS = [['rec', '記録'], ['cal', 'カレンダー'], ['stats', '分析'], ['set', '設定']];
+function render(toTop) {
+  const view = ui.sheet ? SHEETS[ui.sheet.t](ui.sheet)
+    : ui.tab === 'rec' ? (session() ? viewSession() : viewHome())
+    : ui.tab === 'cal' ? viewCalendar() : ui.tab === 'stats' ? viewStats() : viewSettings();
+  $('#app').innerHTML = view;
+  $('#nav').innerHTML = TABS.map(([id, name]) => `<button data-a="tab" data-v="${id}" class="${ui.tab === id ? 'on' : ''}">${name}</button>`).join('');
+  ui.hit = null; // 光る演出は1回だけ
+  if (toTop) scrollTo(0, 0);
+  tick();
+}
+// 入力中に全体を描き直すとカーソルが飛ぶため、その行と合計だけを直す
+function refreshRow(i, j) {
+  $(`#s-${i}-${j}`).outerHTML = rowHtml(i, j, KT.judgeWorkout(db.workouts, session(), isDone));
+  $('#vol').textContent = kg(sessionVolume(session())) + 'kg';
+  const s = session().items[i].sets[j];
+  document.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', +b.dataset.v === s[b.dataset.f2]));
+}
+function openSheet(sheet) { ui.sheet = sheet; render(true); }
+function closeSheet() { ui.sheet = ui.sheet?.parent || null; render(true); }
+function changeSet(i, j, key, value) {
+  const s = session().items[i].sets[j];
+  s[key] = value;
+  if (s.done && !validSet(s)) s.done = false;
+  saveSession();
+}
+const confirmReplaceDraft = () => !db.draft || confirm('途中の記録があります。捨てて新しく始めますか？');
+
+// ===== 操作 =====
+const A = {
+  tab(d) { ui.tab = d.v; ui.sheet = null; render(true); },
+  ui(d) { ui[d.k] = d.v; ui.pickBar = ui.pickLine = null; render(); },
+  sheet(d) { openSheet({ t: d.t }); },
+  close: closeSheet,
+  fxClose: closeFx,
+
+  start(d) { beginLive(newSession(d.part, today(), true)); render(true); },
+  open(d) {
+    ui.open = ui.open === +d.i ? -1 : +d.i;
+    ui.edit = null;
+    render();
+    // 上の種目が閉じた分だけ位置がずれるので、押した種目が画面の外に出たら戻す
+    const card = document.querySelectorAll('.item')[+d.i];
+    if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
+  },
+  nextItem(d) {
+    const items = session().items, next = items.findIndex((it, i) => i > +d.i && !it.skip && it.sets.some(s => !s.done));
+    ui.open = next < 0 ? +d.i + 1 : next;
+    ui.edit = null;
+    render();
+    document.querySelectorAll('.item')[ui.open].scrollIntoView({ block: 'start' });
+  },
+  edit(d) {
+    const same = ui.edit && ui.edit.i === +d.i && ui.edit.j === +d.j;
+    ui.edit = same ? null : { i: +d.i, j: +d.j };
+    render();
+  },
+  check(d) {
+    const i = +d.i, j = +d.j, it = session().items[i], s = it.sets[j];
+    if (s.done) { s.done = false; s.at = 0; saveSession(); return render(); }
+    if (!validSet(s)) { ui.edit = { i, j }; notice('重さと回数を入れてください', true); return render(); }
+    s.done = true;
+    s.at = Date.now();
+    it.skip = false;
+    ui.edit = null;
+    const next = it.sets[j + 1];
+    if (next && next.w === null) { next.w = s.w; next.r = next.r ?? s.r; }
+    if (ui.past) return render();
+    unlockAudio();
+    if (next && next.drop && !next.done) db.draft.timer = null; // ドロップは休まず続けるので、前のタイマーも止める
+    else startTimer(restOf(exercise(it.exId)));
+    const rec = KT.judgeWorkout(db.workouts, session(), isDone)[`${i}-${j}`];
+    if (rec) ui.hit = { i, j, level: rec.level };
+    saveSession();
+    render();
+    if (!rec) return;
+    if (rec.level === 3) bigFx('最大重量 更新！', `${rec.to}kg`, `${exercise(it.exId).name}\n${rec.from}kg → ${rec.to}kg\n${signed(Math.round((rec.to - rec.from) * 100) / 100)}kg`);
+    if (rec.level === 2) { notice(`自己ベスト！ ${rec.kind} ${rec.from} → ${rec.to}${rec.unit}`); play(SOUND_MID); }
+  },
+  set(d) { changeSet(+d.i, +d.j, d.f2, +d.v); render(); },
+  bump(d) {
+    const now = session().items[+d.i].sets[+d.j][d.f2] ?? 0, min = d.f2 === 'r' ? 1 : 0;
+    changeSet(+d.i, +d.j, d.f2, Math.max(min, Math.round((now + +d.n) * 100) / 100));
+    render();
+  },
+  drop(d) { const s = session().items[+d.i].sets[+d.j]; s.drop = !s.drop; saveSession(); render(); },
+  delSet(d) { session().items[+d.i].sets.splice(+d.j, 1); ui.edit = null; saveSession(); render(); },
+  addSet(d) {
+    const sets = session().items[+d.i].sets, last = sets[sets.length - 1];
+    sets.push({ w: last?.w ?? null, r: last?.r ?? null, drop: !!d.drop, done: false, at: 0 });
+    ui.edit = { i: +d.i, j: sets.length - 1 };
+    saveSession(); render();
+  },
+  skip(d) { const it = session().items[+d.i]; it.skip = !it.skip; saveSession(); render(); },
+  move(d) {
+    const items = session().items, from = +d.i, to = from + +d.n;
+    items.splice(to, 0, items.splice(from, 1)[0]);
+    ui.open = to; ui.edit = null;
+    saveSession(); render();
+  },
+  delItem(d) {
+    const items = session().items;
+    if (items[+d.i].sets.some(isDone) && !confirm('この種目の記録を外しますか？')) return;
+    items.splice(+d.i, 1);
+    ui.open = -1; ui.edit = null;
+    saveSession(); render();
+  },
+  addItem(d) {
+    const s = session();
+    s.items.push(newItem(d.id, KT.before(db.workouts, s)));
+    ui.open = s.items.length - 1; ui.edit = null; ui.sheet = null;
+    saveSession(); render();
+    document.querySelectorAll('.item')[ui.open].scrollIntoView({ block: 'center' });
+  },
+  finish() {
+    const s = db.draft, items = cleanItems(s);
+    if (!items.length) return notice('まだ1セットも記録していません', true);
+    if (s.items.some(it => !it.skip && it.sets.some(x => !x.done)) && !confirm('✓を押していないセットは保存されません。終了しますか？')) return;
+    const w = { id: s.id, type: 'gym', date: s.date, part: s.part, startedAt: s.startedAt, endedAt: Date.now(), memo: s.memo, items };
+    if (!goalReached(() => putWorkout(w))) return;
+    db.draft = null;
+    save('draft', null);
+    keepAwake();
+    openSheet({ t: 'summary', id: w.id });
+  },
+  discard() {
+    if (!confirm('この記録を捨てますか？ 元に戻せません。')) return;
+    db.draft = null; save('draft', null); keepAwake(); render(true);
+  },
+  savePast() {
+    const s = ui.past, items = cleanItems(s);
+    if (!items.length) return notice('✓を押したセットがありません', true);
+    if (!putWorkout({ id: s.id, type: 'gym', date: s.date, part: s.part, startedAt: s.startedAt, endedAt: s.endedAt || 0, memo: s.memo, items })) return;
+    ui.past = null; ui.tab = 'cal'; ui.month = s.date.slice(0, 7);
+    openSheet({ t: 'day', d: s.date });
+  },
+  cancelPast() { ui.past = null; ui.tab = 'cal'; render(true); },
+
+  tAdd(d) {
+    const t = db.draft.timer;
+    t.endAt = Math.max(t.endAt, Date.now()) + +d.n * 1000;
+    t.fired = t.endAt <= Date.now(); // −15秒で0になったときは、自分で縮めたので鳴らさない
+    save('draft', db.draft); tick();
+  },
+  tStop() { db.draft.timer = null; save('draft', db.draft); tick(); },
+
+  month(d) { const [y, m] = ui.month.split('-').map(Number); ui.month = KT.ymd(new Date(y, m - 1 + +d.n, 1)).slice(0, 7); render(); },
+  day(d) { openSheet({ t: 'day', d: d.d }); },
+  addPast(d) {
+    if (d.part === 'run') return openSheet({ t: 'run', id: uid(), date: d.d, km: '', min: '', sec: '', memo: '', parent: ui.sheet });
+    ui.past = newSession(d.part, d.d, false);
+    Object.assign(ui, { tab: 'rec', sheet: null, open: 0, edit: null });
+    render(true);
+  },
+  editW(d) {
+    const w = db.workouts.find(x => x.id === d.id);
+    if (w.type === 'run') return openSheet({ t: 'run', id: w.id, date: w.date, km: String(w.km), min: String(Math.floor(w.sec / 60)), sec: String(w.sec % 60), memo: w.memo, startedAt: w.startedAt, parent: ui.sheet });
+    ui.past = { ...w, items: w.items.map(it => ({ ...it, skip: false, sets: it.sets.map(s => ({ ...s, done: true })) })) };
+    Object.assign(ui, { tab: 'rec', sheet: null, open: 0, edit: null });
+    render(true);
+  },
+  copyW(d) {
+    if (!confirmReplaceDraft()) return;
+    const w = db.workouts.find(x => x.id === d.id);
+    const items = w.items.map(it => ({ exId: it.exId, memo: '', skip: false, sets: it.sets.map(s => ({ w: s.w, r: s.r, drop: s.drop, done: false, at: 0 })) }));
+    beginLive({ id: uid(), type: 'gym', date: today(), part: w.part, startedAt: Date.now(), memo: '', timer: null, items });
+    render(true);
+  },
+  delW(d) {
+    if (!confirm('この記録を削除しますか？ 元に戻せません。')) return;
+    const next = db.workouts.filter(w => w.id !== d.id);
+    if (save('workouts', next)) db.workouts = next;
+    render();
+  },
+  runNew() { openSheet({ t: 'run', id: uid(), date: today(), km: '', min: '', sec: '', memo: '' }); },
+  saveRun() {
+    const sh = ui.sheet, v = runValues(sh);
+    if (!v || !sh.date) return notice('日付・距離・時間を入れてください', true);
+    const live = !sh.parent;
+    if (!goalReached(() => putWorkout({ id: sh.id, type: 'run', part: 'run', date: sh.date, startedAt: sh.startedAt || (sh.date === today() ? Date.now() : 0), endedAt: 0, memo: sh.memo, ...v }))) return;
+    notice('ランを記録しました', true);
+    if (live) closeSheet(); else openSheet({ t: 'day', d: sh.date });
+  },
+
+  pickBar(d) { ui.pickBar = +d.n; render(); },
+  pickLine(d) { ui.pickLine = +d.n; render(); },
+
+  exForm(d) {
+    const e = db.exercises.find(x => x.id === d.id);
+    openSheet({ t: 'exForm', isNew: !e, parent: ui.sheet, ex: e ? { ...e } : { id: uid(), name: '', part: session()?.part || 'chest', step: DEFAULT_STEP, rest: null, hidden: false } });
+  },
+  saveEx() {
+    const { ex, parent } = ui.sheet, name = ex.name.trim(), step = num(ex.step), rest = num(ex.rest ?? '');
+    if (!name) return notice('名前を入れてください', true);
+    if (db.exercises.some(e => e.id !== ex.id && e.name === name)) return notice('同じ名前の種目があります', true);
+    if (!step || step > 100) return notice('重さの刻みを正しく入れてください', true);
+    if (rest !== null && (rest < 5 || rest > 3600)) return notice('インターバルは5〜3600秒で入れてください', true);
+    const item = { ...ex, name, step, rest };
+    const next = db.exercises.some(e => e.id === ex.id) ? db.exercises.map(e => e.id === ex.id ? item : e) : db.exercises.concat(item);
+    if (!save('exercises', next)) return;
+    db.exercises = next;
+    if (parent?.t === 'pick' && !item.hidden) return A.addItem({ id: item.id });
+    closeSheet();
+  },
+
+  async export() {
+    const text = JSON.stringify({ app: 'kintore', version: 1, settings: db.settings, exercises: db.exercises, workouts: db.workouts });
+    const file = new File([text], `kintore-backup-${today()}.json`, { type: 'application/json' });
+    // iPhone のホーム画面アプリでは、共有メニューから「ファイルに保存」するほうが確実
+    if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); } catch (e) {
+        if (e.name !== 'AbortError') { console.error(e); notice('書き出せませんでした', true); }
+        return;
+      }
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+    db.settings.lastExport = today();
+    save('settings', db.settings);
+    render();
+  },
+  importPick() { $('#file').click(); },
+  importAdd() {
+    const m = KT.merge(db, ui.sheet.data, uid);
+    applyData(m.exercises, m.workouts, null, `${m.addedCount}件の記録を追加しました`);
+  },
+  importReplace() {
+    if (!confirm('今の記録・種目・設定をすべて消して、ファイルの中身に置き換えますか？')) return;
+    const { exercises, workouts, settings } = ui.sheet.data;
+    applyData(exercises, KT.sortWorkouts(workouts), settings, '置き換えました');
+  },
+};
+function applyData(exercises, workouts, settings, message) {
+  const old = { exercises: db.exercises, workouts: db.workouts };
+  if (!save('exercises', exercises) || !save('workouts', workouts)) {
+    save('exercises', old.exercises); save('workouts', old.workouts); // 片方だけ変わった状態を残さない
+    return;
+  }
+  Object.assign(db, { exercises, workouts });
+  if (settings) {
+    db.settings = { ...db.settings, rest: settings.rest ?? db.settings.rest, sound: settings.sound, goals: settings.goals.length ? settings.goals : db.settings.goals };
+    save('settings', db.settings);
+  }
+  if (db.draft && db.draft.items.some(it => !exercises.some(e => e.id === it.exId))) { db.draft = null; save('draft', null); }
+  ui.past = null;
+  notice(message, true);
+  closeSheet();
+}
+
+// ===== 文字入力（全体は描き直さない） =====
+const F = {
+  w(v, d) { changeSet(+d.i, +d.j, 'w', num(v)); refreshRow(+d.i, +d.j); },
+  r(v, d) { changeSet(+d.i, +d.j, 'r', num(v)); refreshRow(+d.i, +d.j); },
+  itemMemo(v, d) { session().items[+d.i].memo = v; saveSession(); },
+  pastDate(v) { if (v && v <= today()) { ui.past.date = v; ui.past.startedAt = KT.toDate(v).getTime() + 43200000; } },
+  run(v, d) { ui.sheet[d.k] = v; $('#pace').innerHTML = paceText(ui.sheet); },
+  ex(v, d, el) { ui.sheet.ex[d.k] = el.type === 'checkbox' ? el.checked : v; },
+  exId(v) { ui.exId = v; ui.pickLine = null; render(); },
+  goal(v) {
+    const from = KT.weekStart(today());
+    db.settings.goals = db.settings.goals.filter(g => g.from !== from).concat({ from, n: +v });
+    save('settings', db.settings);
+  },
+  rest(v) { const n = num(v); if (n >= 5 && n <= 3600) { db.settings.rest = Math.round(n); save('settings', db.settings); } },
+  sound(v, d, el) { db.settings.sound = el.checked; save('settings', db.settings); },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (el && !el.disabled) A[el.dataset.a](el.dataset);
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.f) F[el.dataset.f](el.value, el.dataset, el);
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'file' || !e.target.files[0]) return;
+  try {
+    const data = KT.normalize(JSON.parse(await e.target.files[0].text()), PART_IDS);
+    openSheet({ t: 'import', data });
+  } catch (err) {
+    console.warn(err);
+    notice(`読み込めません: ${err instanceof SyntaxError ? 'ファイルが壊れています' : err.message}`, true);
+    e.target.value = '';
+  }
+});
+
+if (db.draft) ui.open = Math.max(0, db.draft.items.findIndex(it => !it.skip && it.sets.some(s => !s.done)));
+render();
+keepAwake();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.error('オフライン用の準備に失敗しました', e));
+}
+</script>
+</body>
+</html>
