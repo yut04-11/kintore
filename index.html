@@ -118,9 +118,14 @@ nav button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--a
 @keyframes gako{0%,8%,16%,24%,32%,40%,48%,56%,64%,72%,80%,87%{transform:translateY(-50%)}4%{transform:translateY(-41%)}12%{transform:translateY(-38%)}20%{transform:translateY(-42%)}28%{transform:translateY(-35%)}36%{transform:translateY(-39%)}44%{transform:translateY(-32%)}52%{transform:translateY(-37%)}60%{transform:translateY(-29%)}68%{transform:translateY(-34%)}76%{transform:translateY(-25%)}84%{transform:translateY(-20%)}93%{transform:translateY(3%)}100%{transform:none}}
 @keyframes jolt{0%{transform:none}25%{transform:translateY(9px)}60%{transform:translateY(-3px)}100%{transform:none}}
 @keyframes rattle{0%,8%,16%,24%,32%,40%,48%,56%,64%,72%,80%,100%{transform:none}4%,20%,36%,52%,68%{transform:translate(-3px,1px)}12%,28%,44%,60%,76%{transform:translate(3px,-1px)}87%{transform:translateY(7px)}94%{transform:translateY(-3px)}}
-.lamp{display:block;width:fit-content;padding:0 10px;border-radius:99px;font-size:13px;line-height:1.25;font-weight:700;color:#2a0a00;background:linear-gradient(#fff3c4,#ffb63d);box-shadow:0 0 0 2px #ff6a3d,0 0 18px 3px #ff7a3d;animation:lamp 1.6s ease-in-out infinite}
-@keyframes lamp{0%,100%{filter:none}50%{filter:brightness(.78)}}
-.tries{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+/* 告知ランプのようなネオン。数字と GO! を光らせる */
+.neon{color:#fff;font-weight:700;text-shadow:0 0 3px #ff9ad5,0 0 9px #ff2fa0,0 0 18px #ff2fa0,0 0 32px #a02bff;animation:neon 1.4s ease-in-out infinite}
+.set .val .neon{display:inline-block;font-size:27px}
+.step input.neon{border-color:#ff5cb8;background:#25051a;box-shadow:0 0 0 1px #ff5cb8,0 0 20px #ff2fa0,inset 0 0 18px #7a1058}
+.set .chk.go{color:#fff;font-weight:900;border:2px solid #ffc2e6;background:linear-gradient(#ff5fbb,#d0127f 55%,#7d1fd0);text-shadow:0 0 8px #fff;box-shadow:0 0 0 1px #ff5cb8,0 0 22px 3px #ff2fa0;animation:neon 1.4s ease-in-out infinite}
+@keyframes neon{0%,100%{filter:brightness(1.15)}50%{filter:brightness(.82)}}
+.tries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tries .all{grid-column:1/-1}
 @keyframes shake{0%,100%{transform:none}15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-7px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,1px)}}
 @keyframes crack{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes vanish{to{opacity:0}}
@@ -151,7 +156,7 @@ summary{padding:12px 0;color:var(--sub)}
 label.f{display:block;margin-bottom:12px}
 label.f>span{display:block;color:var(--sub);font-size:14px;margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){
-  .set.hit,.item.glow,#fx .v,.lamp{animation:none}
+  .set.hit,.item.glow,#fx .v,.neon,.chk.go{animation:none}
   #flash.on{animation:none;opacity:.5}
   #banner{transition:none}
 }
@@ -713,8 +718,9 @@ let gako = null;
 // beat: 連打の間隔（秒）、beats: 連打の数、lead: 連打の前に1発だけ鳴らして溜める長さ（秒。0 なら溜めない）、trim: その1発の終わりを切る長さ（秒。切った分は無音になる）
 const GAKO = { pause: .06, split: .06, low: 65, metal: 1.8, ring: 1, clang: 2.2, edge: 20, ja: 2.6, cut: .4, beat: .033, beats: 28, lead: .5, trim: .35 };
 const GAKO_FROM = .4; // 連打の始めの、鉄の高さ（倍）
-// 数字が引っかかってから、はまるまで（ミリ秒）。「ジャン」が、動きの9割の所（数字がはまる瞬間）に来る長さにする
-const GAKO_BURST_MS = Math.round((GAKO.beats * GAKO.beat + GAKO.split) / .89 * 1000), GAKO_MS = GAKO.lead * 1000 + GAKO_BURST_MS;
+// 連打の動きの長さは、「ジャン」がその9割の所（数字がはまる瞬間）に来るようにする。GAKO_MS は、最後の「ジャン」が鳴って数字が光るまで（どちらもミリ秒）
+const GAKO_BURST_MS = Math.round((GAKO.beats * GAKO.beat + GAKO.split) / .89 * 1000),
+  GAKO_MS = Math.round((GAKO.lead + GAKO.beats * GAKO.beat + GAKO.split) * 1000);
 document.documentElement.style.setProperty('--gako', GAKO_BURST_MS + 'ms');
 document.documentElement.style.setProperty('--lead', GAKO.lead * 1000 + 'ms');
 // 響き [高さ, 強さ, 余韻の長さの割合]
@@ -774,6 +780,10 @@ function endGako() {
   if (gako.sound) hushSound(gako.sound);
   gako = null;
 }
+// 光った瞬間に、大きく出てから元の大きさに収まる
+function popNeon() {
+  document.querySelectorAll('.neon,.chk.go').forEach(el => el.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(.96)', offset: .6 }, { transform: 'none' }], 260));
+}
 function startGako(i, j, from) {
   endGako();
   unlockAudio();
@@ -782,6 +792,7 @@ function startGako(i, j, from) {
     gako = null;
     document.querySelectorAll('.gako').forEach(el => el.remove());
     if ($(`#s-${i}-${j}`)) refreshRow(i, j);
+    popNeon();
   }, GAKO_MS);
 }
 const showy = () => db.settings.fx === 'crack' && !ui.past;
@@ -799,7 +810,7 @@ function checkGako(i, j, from) {
   saveSession();
   if (!calmMotion()) startGako(i, j, from);
 }
-// ランプ: 引っかかった後、✓を押すまで点けておく
+// 引っかかった後、✓を押すまで、数字を光らせて ✓ を GO! にしておく
 const isLit = (i, j) => showy() && session().items[i].gako && !session().items[i].sets[j].done && overMax(i, j);
 
 // ===== プチュンの山場（Canvas）。位置はすべて時刻から計算するので、コマが落ちても流れはずれない =====
@@ -1230,7 +1241,7 @@ function startPuchun(value, before) {
   });
 }
 
-// ===== スロット（ランプが点いた後の✓で回る。記録は本物の更新なので、必ず 7 で揃える） =====
+// ===== スロット（GO! で回る。記録は本物の更新なので、必ず 7 で揃える） =====
 // 自作の曲。[高さ, 長さ（八分音符の数）] の並びで、1小節は8
 const TUNE = {
   step: .17, // 八分音符の長さ（秒）
@@ -1588,7 +1599,7 @@ function drawJackpot(p, win) {
 }
 
 let fxTimer = 0, fxOpenedAt = 0, fxSound = null;
-// origin（✓の位置、前の記録 before、ランプが点いていたか lit）があるのは最大重量の更新だけ。設定は週の目標達成には効かせない
+// origin（✓の位置、前の記録 before、GO! を押したか lit）があるのは最大重量の更新だけ。設定は週の目標達成には効かせない
 function pickFx(origin) {
   if (!origin) return 'confetti';
   if (db.settings.fx !== 'crack') return db.settings.fx;
@@ -1747,10 +1758,10 @@ function rowHtml(i, j, recs) {
   const note = rec ? (rec.level === 1 ? '↑ 前回超え' : `★ ${rec.kind} 更新`) : changed ? `前回 ${prev.w}kg × ${prev.r}` : '';
   const hit = ui.hit && ui.hit.i === i && ui.hit.j === j;
   const waiting = gako && gako.i === i && gako.j === j; // 引っかかっている間は、結果を先に見せない
-  const lamp = isLit(i, j) && !waiting ? '<span class="lamp">★ 最高記録に挑戦！</span>' : '';
+  const lit = isLit(i, j) && !waiting;
   return `<div class="set${s.done ? ' done' : ''}${hit ? ' hit' : ''}" id="s-${i}-${j}"><span class="no">${setLabel(it, j)}</span>
-    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${waiting ? gako.from : s.w ?? '—'}<small>kg</small> × ${s.r ?? '—'}<small>回</small>${lamp || (note ? `<span class="note">${esc(note)}</span>` : '')}</button>
-    <button class="chk" data-a="check" data-i="${i}" data-j="${j}" aria-label="${s.done ? '記録を取り消す' : '記録する'}">✓</button></div>`;
+    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${lit ? `<span class="neon">${s.w}</span>` : waiting ? gako.from : s.w ?? '—'}<small>kg</small> × ${s.r ?? '—'}<small>回</small>${note ? `<span class="note">${esc(note)}</span>` : ''}</button>
+    <button class="chk${lit ? ' go' : ''}" data-a="check" data-i="${i}" data-j="${j}" aria-label="${s.done ? '記録を取り消す' : '記録する'}">${lit ? 'GO!' : '✓'}</button></div>`;
 }
 // コピー元: 上のセット。最初のセットは前回の同じセット
 function copySource(it, j) {
@@ -1760,7 +1771,8 @@ function copySource(it, j) {
 function editorHtml(i, j) {
   const it = session().items[i], s = it.sets[j], src = copySource(it, j), at = `data-i="${i}" data-j="${j}"`;
   const stuck = gako && gako.i === i && gako.j === j ? gakoElapsed() : null;
-  const step = (f, by, label) => `<div class="name">${label}</div><div class="step"><button data-a="bump" data-f2="${f}" data-n="${-by}" ${at}>−${by}</button><input data-f="${f}" ${at} inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f] ?? ''}" aria-label="${label}"><button data-a="bump" data-f2="${f}" data-n="${by}" ${at}>＋${by}</button>${f === 'w' && stuck !== null ? gakoHtml(gako.from, s.w, stuck) : ''}</div>`;
+  const lit = isLit(i, j) && stuck === null;
+  const step = (f, by, label) => `<div class="name">${label}</div><div class="step"><button data-a="bump" data-f2="${f}" data-n="${-by}" ${at}>−${by}</button><input ${f === 'w' && lit ? 'class="neon" ' : ''}data-f="${f}" ${at} inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f] ?? ''}" aria-label="${label}"><button data-a="bump" data-f2="${f}" data-n="${by}" ${at}>＋${by}</button>${f === 'w' && stuck !== null ? gakoHtml(gako.from, s.w, stuck) : ''}</div>`;
   return `<div class="editor${stuck === null ? '' : ' rattle'}"${stuck === null ? '' : ` style="--at:${-stuck}ms"`}>${step('w', exercise(it.exId).step, '重さ（kg）')}${step('r', 1, '回数（回）')}
     ${src ? `<button class="copyset" data-a="copySet" ${at}>${j ? '上のセット' : '前回'}をコピー（${src.w}kg × ${src.r}回）</button>` : ''}
     <div class="row"><button class="plain grow" data-a="drop" ${at}>${s.drop ? 'ドロップを外す' : 'ドロップにする'}</button><button class="plain grow" data-a="delSet" ${at}>セットを削除</button></div></div>`;
@@ -1933,7 +1945,7 @@ function viewSettings() {
     <label class="f"><span>週の目標回数（筋トレとランの合計。今週から反映）</span><select data-f="goal">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option ${n === KT.goalFor(s.goals, KT.weekStart(today())) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="f"><span>インターバルの初期値（秒）</span><input data-f="rest" inputmode="numeric" value="${s.rest}"></label>
     <label class="f"><span>最大重量を更新したときの演出</span><select data-f="option" data-k="fx">${options(FX_MODES, s.fx)}</select></label>
-    ${s.fx === 'crack' ? `<div class="tries"><button data-a="tryGako">ガコ連打を試す</button><button data-a="tryFx" data-v="slot">スロットを試す</button><button data-a="tryFx" data-v="puchun">プチュンを試す</button><button data-a="tryFx" data-v="crack">割れるを試す</button></div><div id="gakoDemo" style="margin-bottom:12px"></div>`
+    ${s.fx === 'crack' ? `<div class="sub">演出を試す</div><div class="tries"><button class="all" data-a="tryGako">ガコ連打 → GO! → スロット</button><button data-a="tryFx" data-v="slot">スロット</button><button data-a="tryFx" data-v="puchun">プチュン</button><button data-a="tryFx" data-v="crack">割れる</button></div><div id="gakoDemo" style="margin-bottom:12px"></div>`
       : `<button style="width:100%;margin-bottom:12px" data-a="tryFx" data-v="${s.fx}">演出を試す</button>`}
     <label class="row"><input type="checkbox" data-f="sound" ${s.sound ? 'checked' : ''}><span>音を鳴らす</span></label></div>
     <button style="width:100%" data-a="sheet" data-t="exList">種目の管理</button>
@@ -2014,6 +2026,7 @@ function render(toTop) {
 // 入力中に全体を描き直すとカーソルが飛ぶため、その行と合計だけを直す
 function refreshRow(i, j) {
   $(`#s-${i}-${j}`).outerHTML = rowHtml(i, j, KT.judgeWorkout(db.workouts, session(), isDone));
+  $(`.step input[data-f="w"][data-i="${i}"][data-j="${j}"]`)?.classList.toggle('neon', isLit(i, j));
   $('#vol').textContent = kg(sessionVolume(session())) + 'kg';
 }
 const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(Math.max(r.top + r.height / 2, 0), innerHeight) }; };
@@ -2035,6 +2048,7 @@ function changeSet(i, j, key, value) {
 const confirmReplaceDraft = () => !db.draft || confirm('途中の記録があります。捨てて新しく始めますか？');
 
 // ===== 操作 =====
+const demo = { timer: 0, sound: null }; // 設定の［演出を試す］で動いているガコ連打
 const A = {
   tab(d) {
     // 記録中に［記録］を押したら、破棄してよいか聞いてから最初の画面へ戻す。ほかのタブから来たときは続きを出す
@@ -2050,13 +2064,26 @@ const A = {
     if (Date.now() - fxOpenedAt > DOUBLE_TAP_MS) closeFx();
   },
   tryFx(d) { unlockAudio(); bigFx('最大重量 更新！', '72.5kg', '（お試し）\n70kg → 72.5kg', { x: innerWidth / 2, y: innerHeight * .4, before: '70kg' }, d.v); },
+  // 記録画面と同じ見た目で、［＋］で超えた瞬間から GO! までを見せる
   tryGako() {
-    const box = $('#gakoDemo'), next = () => { box.innerHTML = '<span class="lamp" style="margin:0 auto">★ 最高記録に挑戦！</span>'; };
+    const box = $('#gakoDemo'), show = lit => {
+      box.innerHTML = `<div class="set"><span class="no">1</span><div class="val">${lit ? '<span class="neon">102.5</span>' : 100}<small>kg</small> × 5<small>回</small></div>${lit ? '<button class="chk go" data-a="tryGo">GO!</button>' : '<button class="chk" disabled>✓</button>'}</div>
+        <div class="editor${lit ? '' : ' rattle'}" style="--at:0ms"><div class="step" style="margin:0"><button disabled>−2.5</button><input value="102.5" readonly aria-label="重さの見本"${lit ? ' class="neon"' : ''}><button disabled>＋2.5</button>${lit ? '' : gakoHtml('100', '102.5', 0)}</div></div>`;
+      box.scrollIntoView({ block: 'nearest' });
+    };
     unlockAudio();
-    if (calmMotion()) return next();
-    if (audio && db.settings.sound) gakoSound(audio);
-    box.innerHTML = `<div class="step rattle" style="--at:0ms;margin:0;height:68px">${gakoHtml('100', '102.5', 0)}</div>`;
-    setTimeout(() => { if (box.isConnected) next(); }, GAKO_MS);
+    clearTimeout(demo.timer);
+    if (demo.sound) hushSound(demo.sound);
+    demo.sound = null;
+    if (calmMotion()) return show(true);
+    if (audio && db.settings.sound) demo.sound = gakoSound(audio);
+    show(false);
+    demo.timer = setTimeout(() => { demo.sound = null; if (box.isConnected) { show(true); popNeon(); } }, GAKO_MS);
+  },
+  tryGo() {
+    unlockAudio();
+    bigFx('最大重量 更新！', '102.5kg', '（お試し）\n100kg → 102.5kg\n＋2.5kg', { x: innerWidth / 2, y: innerHeight * .4, before: '100kg' }, 'slot');
+    $('#gakoDemo').innerHTML = '';
   },
 
   start(d) { beginLive(newSession(d.part, today(), true)); render(true); },
