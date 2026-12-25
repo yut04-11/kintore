@@ -56,11 +56,12 @@ h2{font-size:17px;margin:22px 0 8px}
 .item.glow{animation:glow 1.4s}
 @keyframes glow{0%,60%{box-shadow:0 0 0 3px var(--amber),0 0 28px var(--amber)}100%{box-shadow:none}}
 .editor{background:#0c0c0c;border-radius:12px;padding:10px;margin-top:6px}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
-.chips button{padding:4px;font-size:18px}
-.chips button.on{border-color:var(--accent);background:#3a241b;font-weight:700}
-.step{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;margin-bottom:8px}
-.step input{text-align:center;font-size:22px;font-weight:700}
+.step{display:grid;grid-template-columns:76px 1fr 76px;gap:8px;margin:4px 0 14px}
+.step button{font-size:19px;color:var(--sub)}
+.step input{text-align:center;font-size:32px;font-weight:700;min-height:68px;border:2px solid var(--accent)}
+.editor .name{font-size:17px;font-weight:700}
+.editor .copyset{width:100%}
+.editor .plain{font-size:14px;min-height:44px}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .tools button{padding:4px;font-size:15px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
@@ -86,22 +87,24 @@ nav button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--a
 @keyframes pop{from{transform:scale(.2)}to{transform:none}}
 #fx>i{position:absolute;top:-24px;width:10px;height:18px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.pad button{min-height:62px;padding:4px;font-size:23px;font-weight:700}
-.pad button.on{border-color:var(--accent);background:#3a241b}
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.steps button{font-size:19px;color:var(--sub)}
-.steps button.on{color:var(--text);font-weight:700;border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
-.minor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
-.minor button{padding:4px;font-size:15px}
 #fx .stage{position:absolute;inset:0;animation:shake .4s}
 #fx .shard{position:absolute;overflow:hidden;background:var(--bg);animation:shard 1s cubic-bezier(.5,0,.9,.6) both;will-change:transform}
 #fx .scene{position:absolute;text-align:left;transform:translate(0,0);pointer-events:none}
 #fx .scene .copy{position:absolute;padding:calc(12px + env(safe-area-inset-top)) 12px 0}
 #fx .stage svg{position:absolute;inset:0;width:100%;height:100%;animation:vanish .2s .5s both}
 #fx .stage path{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:1;animation:crack .28s ease-out both}
-#fx .late{animation-delay:.75s;animation-fill-mode:both}
-#fx .t.late,#fx .d.late{animation:appear .3s .8s both}
+#fx .late{animation-delay:var(--late);animation-fill-mode:both}
+#fx .t.late,#fx .d.late{animation:appear .3s var(--late) both}
+#fx.puchun{background:#000}
+#fx.puchun .v{animation:slam .35s var(--late) cubic-bezier(.2,1.4,.4,1) both;text-shadow:0 0 30px #a98bff}
+#fx .tv{position:absolute;inset:0;overflow:hidden;background:var(--bg);animation:crush .2s .3s ease-in both}
+#fx .tv::after{content:"";position:absolute;inset:0;background:#fff;animation:appear .2s .3s ease-in both}
+#fx .beam{position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px;border-radius:2px;background:#fff;box-shadow:0 0 24px 6px #cbb8ff;animation:beam .32s .48s ease-in both}
+#fx .burst{position:absolute;inset:0;background:radial-gradient(circle,#fff 0,#cdbbff 45%,#6d43d8 100%);pointer-events:none;animation:burst 1s var(--late) ease-out both}
+@keyframes crush{0%{transform:none}96%{transform:scaleY(.005);opacity:1}100%{transform:scaleY(.005);opacity:0}}
+@keyframes beam{0%{opacity:0}5%{opacity:1;transform:none}75%{opacity:1;transform:scaleX(.02)}100%{opacity:0;transform:scaleX(.01)}}
+@keyframes burst{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+@keyframes slam{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
 @keyframes shake{0%,100%{transform:none}15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-7px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,1px)}}
 @keyframes crack{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes vanish{to{opacity:0}}
@@ -271,10 +274,10 @@ const KT = (() => {
           }),
         };
       });
-      return { ...base, part: w.part, items };
+      return { ...base, part: w.part, ...(w.free ? { free: true } : {}), items };
     });
     const goals = Array.isArray(raw.settings?.goals) ? raw.settings.goals.filter(g => g && text(g.from) && numIn(g.n, 1, 7)).map(g => ({ from: g.from, n: g.n })) : [];
-    const settings = raw.settings ? { rest: numIn(raw.settings.rest, 5, 3600) ? raw.settings.rest : null, sound: raw.settings.sound !== false, input: ['tap', 'free'].includes(raw.settings.input) ? raw.settings.input : null, fx: ['crack', 'confetti', 'none'].includes(raw.settings.fx) ? raw.settings.fx : null, goals } : null;
+    const settings = raw.settings ? { rest: numIn(raw.settings.rest, 5, 3600) ? raw.settings.rest : null, sound: raw.settings.sound !== false, fx: ['crack', 'confetti', 'none'].includes(raw.settings.fx) ? raw.settings.fx : null, goals } : null;
     return { exercises, workouts, settings };
   }
 
@@ -308,24 +311,25 @@ const PARTS = [
 ];
 const GYM_PARTS = PARTS.filter(p => p.id !== 'run');
 const PART_IDS = GYM_PARTS.map(p => p.id);
+const FREE = 'free';
 const DEFAULT_STEP = 2.5;
 const DEFAULT_REST = 120;
 const DEFAULT_GOAL = 4;
 const DEFAULT_SET_COUNT = 3;
-const WEIGHT_CHIPS = 8;
 const TEMPLATE_WORKOUTS = 3;           // 1回飛ばした種目も次に出せるよう、直近のこの回数分から種目を集める
 const TIMER_LATE_MS = 3000;            // これ以上遅れて気づいたら、離れていたとみなして知らせない
 const TIMER_HIDE_MS = 15 * 60 * 1000;  // 止め忘れたタイマーを片づける
 const EXPORT_REMIND_DAYS = 30;
 const BIG_FX_MS = 3000;
 const CRACK_FX_MS = 4200;
+const CRACK_REVEAL_S = .75;
+const PUCHUN_FX_MS = 5400;
+const PUCHUN_REVEAL_S = 2.2;           // 画面が消え終わってから、約1.5秒の真っ暗を挟む
+const PUCHUN_RATE = 1 / 5;             // 毎回だと驚きが薄れるので、割れる演出の代わりにたまに出す
 const CRACK_RAYS = 9;
-const PAD_SIZE = 12;
 const BOTTOM_BARS = 140;               // タイマーとタブの高さ
-const FIRST_WEIGHT = 20;
-const DOUBLE_TAP_MS = 350;             // 重さの連打が、続けて出る回数のボタンに当たるのを防ぐ
-const INPUT_MODES = { tap: 'タップ式（大きなボタン）', free: 'まとめて表示（ボタンと数字入力）' };
-const FX_MODES = { crack: '画面が割れる', confetti: '紙吹雪', none: 'なし（帯で知らせる）' };
+const DOUBLE_TAP_MS = 350;             // ✓の連打で、出たばかりの演出を閉じてしまうのを防ぐ
+const FX_MODES = { crack: '画面が割れる（たまにプチュン）', confetti: '紙吹雪', none: 'なし（帯で知らせる）' };
 const CHART_LIMIT = { day: 14, week: 20, month: 24 };
 const UNIT_NAME = { day: '日', week: '週', month: '月' };
 const METRICS = { max: '最大重量', e1rm: '推定1RM', vol: '総負荷量' };
@@ -361,7 +365,7 @@ function save(key, value) {
 
 const db = {
   // 前の版で保存した設定には、後から足した項目がないので初期値で補う
-  settings: { rest: DEFAULT_REST, sound: true, input: 'tap', fx: 'crack', lastExport: '', goals: [{ from: '0000-00-00', n: DEFAULT_GOAL }], ...load('settings', {}) },
+  settings: { rest: DEFAULT_REST, sound: true, fx: 'crack', lastExport: '', goals: [{ from: '0000-00-00', n: DEFAULT_GOAL }], ...load('settings', {}) },
   exercises: load('exercises', Object.entries(DEFAULT_EXERCISES).flatMap(([part, names]) =>
     names.map((name, i) => ({ id: `${part}-${i + 1}`, name, part, step: DEFAULT_STEP, rest: null, hidden: false })))),
   workouts: load('workouts', []),
@@ -378,6 +382,10 @@ const $ = sel => document.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const today = () => KT.workoutDate(new Date());
 const part = id => PARTS.find(p => p.id === id);
+// フリーの記録は部位をまたげるので、やった種目の部位をすべて返す
+const partsOf = w => w.free ? [...new Set(w.items.map(it => exercise(it.exId).part))] : [w.part];
+const partName = w => w.free ? 'フリー' : part(w.part).name;
+const dots = w => partsOf(w).map(dot).join('');
 const exercise = id => db.exercises.find(e => e.id === id) || { id, name: '（消えた種目）', part: 'chest', step: DEFAULT_STEP, rest: null };
 const kg = n => n.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
 const signed = n => (n > 0 ? '＋' : n < 0 ? '−' : '±') + kg(Math.abs(n));
@@ -465,7 +473,12 @@ function shatterHtml(cx, cy) {
   const cracks = rings[0].map((p, k) => line([[cx, cy], p, rings[1][k], rings[2][k]])).join('') + rings.slice(0, 2).map(ring => line([...ring, ring[0]])).join('');
   return `<div class="stage">${shards}<svg>${cracks}</svg></div>`;
 }
-function sceneHtml() {
+// ブラウン管の電源が落ちたように画面をつぶし、真っ暗を挟んでから閃光を出す
+function puchunHtml() {
+  return `<div class="tv"><div class="scene" style="left:0;top:0;width:100%;height:100%">${sceneHtml(true)}</div></div><div class="beam"></div><div class="burst"></div>`;
+}
+// hideHit: 今のセットの「更新」の表示と光を消す（真っ暗になる前に、結果がわかってしまうため）
+function sceneHtml(hideHit) {
   const app = $('#app'), rect = app.getBoundingClientRect(), copy = app.cloneNode(true);
   copy.removeAttribute('id');
   copy.className = 'copy';
@@ -476,14 +489,30 @@ function sceneHtml() {
     const r = originals[i].getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) { card.innerHTML = ''; card.style.height = r.height + 'px'; }
   });
+  if (hideHit) {
+    copy.querySelectorAll('.set.hit .note').forEach(el => el.remove());
+    copy.querySelectorAll('.hit,.glow').forEach(el => el.classList.remove('hit', 'glow'));
+  }
   const box = document.createElement('div');
   box.append(copy, $('#timer').cloneNode(true), $('#nav').cloneNode(true));
   box.querySelectorAll('*').forEach(el => { el.removeAttribute('id'); el.removeAttribute('data-a'); el.removeAttribute('data-f'); });
   return box.innerHTML;
 }
-function playCrack() {
+function playPuchun() {
   if (!audio || !db.settings.sound) return;
-  const t = audio.currentTime, len = .5, buffer = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), data = buffer.getChannelData(0);
+  const t = audio.currentTime + .3, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(2400, t);
+  osc.frequency.exponentialRampToValueAtTime(70, t + .2);
+  gain.gain.setValueAtTime(.3, t);
+  gain.gain.exponentialRampToValueAtTime(.001, t + .26);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + .26);
+}
+function playCrack(delay = 0) {
+  if (!audio || !db.settings.sound) return;
+  const t = audio.currentTime + delay, len = .5, buffer = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 4;
   const noise = audio.createBufferSource(), high = audio.createBiquadFilter(), osc = audio.createOscillator(), gain = audio.createGain();
   noise.buffer = buffer;
@@ -502,25 +531,33 @@ function playCrack() {
 }
 
 let fxTimer = 0, fxOpenedAt = 0;
-function bigFx(title, value, detail, origin) {
-  // origin があるのは最大重量の更新だけ。設定の「なし」を、週の目標達成には効かせない
-  if (origin && db.settings.fx === 'none') { notice(`${title} ${value}`); return play(SOUND_MID); }
+// origin があるのは最大重量の更新だけ。設定は週の目標達成には効かせない
+function pickFx(origin) {
+  if (!origin) return 'confetti';
+  return db.settings.fx === 'crack' && Math.random() < PUCHUN_RATE ? 'puchun' : db.settings.fx;
+}
+function bigFx(title, value, detail, origin, kind = pickFx(origin)) {
+  if (kind === 'none') { notice(`${title} ${value}`); return play(SOUND_MID); }
   const colors = ['#d97757', '#f0b45a', '#efefef', '#eb6263'];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const crack = !!origin && db.settings.fx === 'crack' && !calm;
-  const confetti = calm || crack ? '' : Array.from({ length: 60 }, (_, i) =>
+  const crack = kind === 'crack' && !calm, puchun = kind === 'puchun' && !calm;
+  const confetti = calm || crack || puchun ? '' : Array.from({ length: 60 }, (_, i) =>
     `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-duration:${1.4 + Math.random() * 1.6}s;animation-delay:${Math.random() * .6}s"></i>`).join('');
-  const late = crack ? ' late' : '';
-  const shatter = crack ? shatterHtml(origin.x, origin.y) : '';
-  $('#fx').innerHTML = `${confetti}<div class="t${late}">${esc(title)}</div><div class="v${late}">${esc(value)}</div><div class="d${late}">${esc(detail)}</div>${shatter}`;
-  $('#fx').classList.add('on');
-  fxOpenedAt = Date.now();
+  const reveal = crack ? CRACK_REVEAL_S : puchun ? PUCHUN_REVEAL_S : 0, late = reveal ? ' late' : '';
+  const cover = crack ? shatterHtml(origin.x, origin.y) : puchun ? puchunHtml() : '';
+  const fx = $('#fx');
+  fx.style.setProperty('--late', reveal + 's');
+  fx.innerHTML = `${confetti}<div class="t${late}">${esc(title)}</div><div class="v${late}">${esc(value)}</div><div class="d${late}">${esc(detail)}</div>${cover}`;
+  fx.className = puchun ? 'on puchun' : 'on';
+  // 真っ暗な間のタップでは閉じない（止まったと思って触っても、続きを見せるため）
+  fxOpenedAt = Date.now() + (puchun ? PUCHUN_REVEAL_S * 1000 : 0);
   if (crack) playCrack();
-  play(crack ? SOUND_BIG.map(([freq, at, len]) => [freq, at + .75, len]) : SOUND_BIG);
+  if (puchun) { playPuchun(); playCrack(PUCHUN_REVEAL_S); }
+  play(SOUND_BIG.map(([freq, at, len]) => [freq, at + reveal, len]));
   clearTimeout(fxTimer);
-  fxTimer = setTimeout(closeFx, crack ? CRACK_FX_MS : BIG_FX_MS);
+  fxTimer = setTimeout(closeFx, crack ? CRACK_FX_MS : puchun ? PUCHUN_FX_MS : BIG_FX_MS);
 }
-function closeFx() { clearTimeout(fxTimer); $('#fx').classList.remove('on'); $('#fx').innerHTML = ''; }
+function closeFx() { clearTimeout(fxTimer); $('#fx').className = ''; $('#fx').innerHTML = ''; }
 
 let wakeLock = null;
 async function keepAwake() {
@@ -565,9 +602,12 @@ function newItem(exId, workouts) {
   return { exId, memo: '', skip: false, sets };
 }
 function newSession(partId, date, live) {
-  const base = { id: uid(), type: 'gym', date, part: partId, startedAt: live ? Date.now() : KT.toDate(date).getTime() + 43200000, memo: '', timer: null };
+  const free = partId === FREE;
+  const base = { id: uid(), type: 'gym', date, part: free ? null : partId, ...(free ? { free, items: [] } : {}), startedAt: live ? Date.now() : KT.toDate(date).getTime() + 43200000, memo: '', timer: null };
+  if (free) return base;
   const prior = KT.before(db.workouts, base);
-  const recent = KT.sortWorkouts(prior).reverse().filter(w => w.part === partId && w.items).slice(0, TEMPLATE_WORKOUTS);
+  // フリーの記録は別の部位の種目が混ざるので、マイセットの並びには使わない
+  const recent = KT.sortWorkouts(prior).reverse().filter(w => w.part === partId && w.items && !w.free).slice(0, TEMPLATE_WORKOUTS);
   const ids = recent.length ? KT.templateIds(recent) : db.exercises.filter(e => e.part === partId).map(e => e.id);
   base.items = ids.filter(id => !exercise(id).hidden).map(id => newItem(id, prior));
   return base;
@@ -580,6 +620,12 @@ function beginLive(draft) {
   keepAwake();
 }
 const cleanItems = s => s.items.map(it => ({ exId: it.exId, memo: it.memo, sets: it.sets.filter(isDone).map(({ w, r, drop, at }) => ({ w, r, drop, at })) })).filter(it => it.sets.length);
+// 保存する形にする。フリーは、いちばん多くのセットをやった部位を代表にする
+function workoutOf(s, items, endedAt) {
+  const count = id => items.filter(it => exercise(it.exId).part === id).reduce((n, it) => n + it.sets.length, 0);
+  const main = s.free ? PART_IDS.reduce((a, id) => count(id) > count(a) ? id : a) : s.part;
+  return { id: s.id, type: 'gym', date: s.date, part: main, ...(s.free ? { free: true } : {}), startedAt: s.startedAt, endedAt, memo: s.memo, items };
+}
 const sessionVolume = s => s.items.reduce((sum, it) => sum + KT.volume(it.sets.filter(isDone)), 0);
 function putWorkout(w) {
   const next = KT.sortWorkouts(db.workouts.filter(x => x.id !== w.id).concat(w));
@@ -600,20 +646,24 @@ function goalReached(run) {
 }
 
 // ===== 画面: 記録 =====
+const freeButton = (action, d = '') => `<button class="left" data-a="${action}" data-part="${FREE}" data-d="${d}"><b>フリー</b><div class="sub">種目はあとで自由に選ぶ</div></button>`;
 function viewHome() {
   const t = today(), week = KT.weekStart(t), goal = KT.goalFor(db.settings.goals, week);
   const count = KT.weekDays(db.workouts, week), weeks = KT.streak(db.workouts, db.settings.goals, t);
-  const lastOf = id => db.workouts.filter(w => w.part === id).reduce((a, w) => w.date > a ? w.date : a, '');
+  const lastOf = id => db.workouts.filter(w => partsOf(w).includes(id)).reduce((a, w) => w.date > a ? w.date : a, '');
   const lasts = PARTS.map(p => ({ ...p, last: lastOf(p.id) }));
   const next = db.workouts.length ? lasts.reduce((a, p) => p.last < a.last ? p : a) : null;
   const ago = d => { if (!d) return 'まだ記録なし'; const n = KT.daysBetween(d, t); return n <= 0 ? '今日' : `${n}日前`; };
   const left = goal - count;
+  const button = p => `<button class="left" data-a="${p.id === 'run' ? 'runNew' : 'start'}" data-part="${p.id}"><div class="row">${dot(p.id)}<b class="grow">${p.name}</b>${next && next.id === p.id ? '<span class="tag">次</span>' : ''}<span class="sub">${ago(p.last)}</span></div></button>`;
   return `<h1>今日はどこをやる？</h1>
   <div class="card"><div class="row"><div class="grow"><div class="sub">連続達成</div><div class="big">${weeks}<small>週</small></div></div>
     <div class="grow"><div class="sub">今週</div><div class="big">${count}<small>／${goal}回</small></div></div></div>
     <div class="pips">${Array.from({ length: goal }, (_, i) => `<i class="${i < count ? 'on' : ''}"></i>`).join('')}</div>
     <div class="sub" style="margin-top:8px">${left > 0 ? `あと${left}回で、${weeks + 1}週連続` : '今週の目標は達成済み'}</div></div>
-  <div class="stack">${lasts.map(p => `<button class="left" data-a="${p.id === 'run' ? 'runNew' : 'start'}" data-part="${p.id}"><div class="row">${dot(p.id)}<b class="grow">${p.name}</b>${next && next.id === p.id ? '<span class="tag">次</span>' : ''}<span class="sub">${ago(p.last)}</span></div></button>`).join('')}
+  <div class="stack">${freeButton('start')}</div>
+  <h2>マイセットから選ぶ</h2><div class="stack">${lasts.filter(p => p.id !== 'run').map(button).join('')}</div>
+  <h2>そのほか</h2><div class="stack">${button(lasts.find(p => p.id === 'run'))}
   <button data-a="sheet" data-t="copy">過去の日をコピー</button></div>`;
 }
 
@@ -629,46 +679,20 @@ function rowHtml(i, j, recs) {
   const note = rec ? (rec.level === 1 ? '↑ 前回超え' : `★ ${rec.kind} 更新`) : changed ? `前回 ${prev.w}kg × ${prev.r}` : '';
   const hit = ui.hit && ui.hit.i === i && ui.hit.j === j;
   return `<div class="set${s.done ? ' done' : ''}${hit ? ' hit' : ''}" id="s-${i}-${j}"><span class="no">${setLabel(it, j)}</span>
-    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${s.w ?? '—'}<small>kg</small> × <span data-step="r">${s.r ?? '—'}<small>回</small></span>${note ? `<span class="note">${esc(note)}</span>` : ''}</button>
+    <button class="val" data-a="edit" data-i="${i}" data-j="${j}">${s.w ?? '—'}<small>kg</small> × ${s.r ?? '—'}<small>回</small>${note ? `<span class="note">${esc(note)}</span>` : ''}</button>
     <button class="chk" data-a="check" data-i="${i}" data-j="${j}" aria-label="${s.done ? '記録を取り消す' : '記録する'}">✓</button></div>`;
 }
-// タップ式: 重さ → 回数の順に大きなボタンを出し、回数を押した時点で記録する
-function tapEditorHtml(i, j) {
-  const it = session().items[i], s = it.sets[j], ex = exercise(it.exId), at = `data-i="${i}" data-j="${j}"`, step = ui.edit.step || 'w';
-  const list = step === 'w' ? weightPad(it, s, ex.step) : repsPad(previousSet(it, j)?.r ?? 10, s.r);
-  const by = step === 'w' ? ex.step : 1;
-  return `<div class="editor"><div class="steps"><button data-a="step" data-v="w" class="${step === 'w' ? 'on' : ''}">${s.w ?? '—'}kg</button><button data-a="step" data-v="r" class="${step === 'r' ? 'on' : ''}">${s.r ?? '—'}回</button></div>
-    <div class="pad">${list.map(v => `<button data-a="tap" data-f2="${step}" data-v="${v}" ${at} class="${v === s[step] ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <div class="minor"><button data-a="bump" data-f2="${step}" data-n="${-by}" ${at}>−${by}</button><button data-a="freeInput">数字で入力</button><button data-a="bump" data-f2="${step}" data-n="${by}" ${at}>＋${by}</button></div>
-    ${setTools(s, at)}</div>`;
+// コピー元: 上のセット。最初のセットは前回の同じセット
+function copySource(it, j) {
+  const src = j ? it.sets[j - 1] : previousSet(it, j);
+  return src && src.w !== null && src.r !== null ? src : null;
 }
-// 使ったことのある重さを優先し、足りない分は今の重さの前後を刻みで埋める
-function weightPad(it, s, step) {
-  const used = [...new Set(KT.setsOf(db.workouts, it.exId).concat(it.sets).map(x => x.w).filter(w => w !== null))];
-  const base = s.w ?? used[0] ?? FIRST_WEIGHT;
-  const picked = new Set(used.sort((a, b) => Math.abs(a - base) - Math.abs(b - base)).slice(0, WEIGHT_CHIPS));
-  picked.add(base);
-  for (let n = 1; picked.size < PAD_SIZE && n <= PAD_SIZE; n++) [base + step * n, base - step * n].forEach(w => { if (w > 0 && picked.size < PAD_SIZE) picked.add(Math.round(w * 100) / 100); });
-  return [...picked].sort((a, b) => a - b);
-}
-function repsPad(prev, now) {
-  let first = Math.max(1, prev - 5);
-  if (now !== null && (now < first || now >= first + PAD_SIZE)) first = Math.max(1, now - 5);
-  return Array.from({ length: PAD_SIZE }, (_, n) => first + n);
-}
-const setTools = (s, at) => `<div class="row"><button class="grow" data-a="drop" ${at}>${s.drop ? 'ドロップを外す' : 'ドロップにする'}</button><button class="grow bad" data-a="delSet" ${at}>セットを削除</button></div>`;
 function editorHtml(i, j) {
-  if (db.settings.input === 'tap' && !ui.edit.free) return tapEditorHtml(i, j);
-  const it = session().items[i], s = it.sets[j], ex = exercise(it.exId), at = `data-i="${i}" data-j="${j}"`;
-  const used = [...new Set(KT.setsOf(db.workouts, it.exId).concat(it.sets).map(x => x.w).filter(w => w !== null))];
-  const weights = used.sort((a, b) => Math.abs(a - (s.w ?? 0)) - Math.abs(b - (s.w ?? 0))).slice(0, WEIGHT_CHIPS).sort((a, b) => a - b);
-  const base = previousSet(it, j)?.r ?? s.r ?? 10;
-  const reps = Array.from({ length: 8 }, (_, n) => Math.max(1, base - 3) + n);
-  const chips = (list, f, now) => list.length ? `<div class="chips">${list.map(v => `<button data-a="set" data-f2="${f}" data-v="${v}" ${at} class="${v === now ? 'on' : ''}">${v}</button>`).join('')}</div>` : '';
-  const step = (f, by, label) => `<div class="step"><button data-a="bump" data-f2="${f}" data-n="${-by}" ${at}>−${by}</button><input data-f="${f}" ${at} inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f] ?? ''}" aria-label="${label}"><button data-a="bump" data-f2="${f}" data-n="${by}" ${at}>＋${by}</button></div>`;
-  return `<div class="editor"><div class="sub">重さ（kg）</div>${step('w', ex.step, '重さ')}${chips(weights, 'w', s.w)}
-    <div class="sub">回数</div>${step('r', 1, '回数')}${chips(reps, 'r', s.r)}
-    ${setTools(s, at)}</div>`;
+  const it = session().items[i], s = it.sets[j], src = copySource(it, j), at = `data-i="${i}" data-j="${j}"`;
+  const step = (f, by, label) => `<div class="name">${label}</div><div class="step"><button data-a="bump" data-f2="${f}" data-n="${-by}" ${at}>−${by}</button><input data-f="${f}" ${at} inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f] ?? ''}" aria-label="${label}"><button data-a="bump" data-f2="${f}" data-n="${by}" ${at}>＋${by}</button></div>`;
+  return `<div class="editor">${step('w', exercise(it.exId).step, '重さ（kg）')}${step('r', 1, '回数（回）')}
+    ${src ? `<button class="copyset" data-a="copySet" ${at}>${j ? '上のセット' : '前回'}をコピー（${src.w}kg × ${src.r}回）</button>` : ''}
+    <div class="row"><button class="plain grow" data-a="drop" ${at}>${s.drop ? 'ドロップを外す' : 'ドロップにする'}</button><button class="plain grow" data-a="delSet" ${at}>セットを削除</button></div></div>`;
 }
 function viewSession() {
   const s = session(), past = !!ui.past, recs = KT.judgeWorkout(db.workouts, s, isDone);
@@ -684,12 +708,12 @@ function viewSession() {
       <button data-a="move" data-i="${i}" data-n="-1" ${i ? '' : 'disabled'}>↑ 上へ</button><button data-a="move" data-i="${i}" data-n="1" ${i < s.items.length - 1 ? '' : 'disabled'}>↓ 下へ</button><button class="bad" data-a="delItem" data-i="${i}">外す</button></div>
       <input style="margin-top:8px" data-f="itemMemo" data-i="${i}" value="${esc(it.memo)}" placeholder="メモ" aria-label="種目のメモ"></section>`;
   }).join('');
-  return `<div class="row"><h1 class="grow">${dot(s.part)}${part(s.part).name}</h1><span class="sub">${dateLabel(s.date)}</span></div>
+  return `<div class="row"><h1 class="grow">${dots(s)}${partName(s)}</h1><span class="sub">${dateLabel(s.date)}</span></div>
     <div class="row" style="margin-bottom:10px"><span class="sub">総負荷量</span><b id="vol" style="font-size:20px">${kg(sessionVolume(s))}kg</b></div>
     ${past ? `<label class="f"><span>日付</span><input type="date" data-f="pastDate" value="${s.date}" max="${today()}"></label>` : ''}
-    ${cards}
-    <div class="stack"><button data-a="sheet" data-t="pick">＋ 種目を追加</button>
-    <button class="main" data-a="${past ? 'savePast' : 'finish'}">${past ? '保存' : '終了'}</button>
+    ${cards || '<div class="card sub">下のボタンから種目を選んでください</div>'}
+    <div class="stack"><button ${cards ? '' : 'class="main"'} data-a="sheet" data-t="pick">＋ 種目を追加</button>
+    <button ${cards ? 'class="main"' : ''} data-a="${past ? 'savePast' : 'finish'}">${past ? '保存' : '終了'}</button>
     <button class="plain" data-a="${past ? 'cancelPast' : 'discard'}">${past ? '変更をやめる' : 'この記録を捨てる'}</button></div>`;
 }
 
@@ -708,7 +732,7 @@ function viewCalendar() {
   const inMonth = db.workouts.filter(w => w.date.startsWith(ui.month));
   return `<div class="row" style="margin-bottom:8px"><button data-a="month" data-n="-1" aria-label="前の月">◀</button><h1 class="grow" style="text-align:center;margin:0">${+ui.month.slice(0, 4)}年${+ui.month.slice(5)}月</h1><button data-a="month" data-n="1" aria-label="次の月">▶</button></div>
   <div class="cal">${[...'月火水木金土日', '週の合計'].map(h => `<div class="h">${h}</div>`).join('')}
-  ${weeks.map(w => w.days.map(d => `<button class="${d.startsWith(ui.month) ? '' : 'out'}${d === t ? ' today' : ''}" data-a="day" data-d="${d}" aria-label="${dateLabel(d)}"><span>${+d.slice(8)}</span><span class="marks">${[...new Set((byDate[d] || []).map(x => x.part))].map(dot).join('')}</span></button>`).join('')
+  ${weeks.map(w => w.days.map(d => `<button class="${d.startsWith(ui.month) ? '' : 'out'}${d === t ? ' today' : ''}" data-a="day" data-d="${d}" aria-label="${dateLabel(d)}"><span>${+d.slice(8)}</span><span class="marks">${[...new Set((byDate[d] || []).flatMap(partsOf))].map(dot).join('')}</span></button>`).join('')
     + `<div class="wk">${w.vol ? `${kg(w.vol / 1000)}t<i style="width:${Math.max(4, w.vol / max * 58)}px"></i>` : '<span class="sub">—</span>'}</div>`).join('')}</div>
   <div class="legend">${PARTS.map(p => `<span>${dot(p.id)}${p.name}</span>`).join('')}</div>
   <div class="card row"><div class="grow"><div class="sub">この月に行った日</div><div class="big">${new Set(inMonth.map(w => w.date)).size}<small>日</small></div></div><div class="grow"><div class="sub">総負荷量</div><div class="big">${kg(inMonth.reduce((a, w) => a + KT.workoutVolume(w), 0) / 1000)}<small>t</small></div></div></div>`;
@@ -720,7 +744,7 @@ function workoutHtml(w, actions) {
       const rec = recs[`${i}-${j}`];
       return `<span style="white-space:nowrap">${s.drop ? 'D ' : ''}${s.w}×${s.r}${rec && rec.level > 1 ? ' <span class="tag">★</span>' : ''}</span>`;
     }).join('、 ')}</div>${it.memo ? `<div class="sub">${esc(it.memo)}</div>` : ''}</div>`).join('');
-  return `<div class="card"><div class="row">${dot(w.part)}<b class="grow">${part(w.part).name}</b></div>${body}${w.memo ? `<div class="sub" style="margin-top:8px">${esc(w.memo)}</div>` : ''}
+  return `<div class="card"><div class="row">${dots(w)}<b class="grow">${partName(w)}</b></div>${body}${w.memo ? `<div class="sub" style="margin-top:8px">${esc(w.memo)}</div>` : ''}
     ${actions ? `<div class="row" style="margin-top:12px"><button class="grow" data-a="editW" ${at}>編集</button>${w.type === 'gym' ? `<button class="grow" data-a="copyW" ${at}>今日にコピー</button>` : ''}<button class="bad" data-a="delW" ${at}>削除</button></div>` : ''}</div>`;
 }
 
@@ -837,9 +861,8 @@ function viewSettings() {
   return `<h1>設定</h1><div class="card">
     <label class="f"><span>週の目標回数（筋トレとランの合計。今週から反映）</span><select data-f="goal">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option ${n === KT.goalFor(s.goals, KT.weekStart(today())) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="f"><span>インターバルの初期値（秒）</span><input data-f="rest" inputmode="numeric" value="${s.rest}"></label>
-    <label class="f"><span>セットの入力方法</span><select data-f="option" data-k="input">${options(INPUT_MODES, s.input)}</select></label>
     <label class="f"><span>最大重量を更新したときの演出</span><select data-f="option" data-k="fx">${options(FX_MODES, s.fx)}</select></label>
-    <button style="width:100%;margin-bottom:12px" data-a="tryFx">演出を試す</button>
+    <div class="row" style="margin-bottom:12px"><button class="grow" data-a="tryFx" data-v="${s.fx}">演出を試す</button>${s.fx === 'crack' ? '<button class="grow" data-a="tryFx" data-v="puchun">プチュンを試す</button>' : ''}</div>
     <label class="row"><input type="checkbox" data-f="sound" ${s.sound ? 'checked' : ''}><span>音を鳴らす</span></label></div>
     <button style="width:100%" data-a="sheet" data-t="exList">種目の管理</button>
     <h2>データ</h2><div class="card stack"><div>${remind ? '<span class="tag">書き出しましょう</span> ' : ''}最後の書き出し: ${s.lastExport ? `${dateLabel(s.lastExport)}（${days}日前）` : 'まだ'}</div>
@@ -853,7 +876,7 @@ const field = (label, inner) => `<label class="f"><span>${label}</span>${inner}<
 const SHEETS = {
   copy() {
     const list = KT.sortWorkouts(db.workouts).reverse().filter(w => w.type === 'gym');
-    return back('コピーする日を選ぶ') + (list.length ? `<div class="stack">${list.map(w => `<button class="left" data-a="copyW" data-id="${esc(w.id)}"><div class="row">${dot(w.part)}<b class="grow">${dateLabel(w.date)} ${part(w.part).name}</b><span class="sub">${kg(KT.workoutVolume(w))}kg</span></div></button>`).join('')}</div>` : '<div class="card sub">まだ記録がありません</div>');
+    return back('コピーする日を選ぶ') + (list.length ? `<div class="stack">${list.map(w => `<button class="left" data-a="copyW" data-id="${esc(w.id)}"><div class="row">${dots(w)}<b class="grow">${dateLabel(w.date)} ${partName(w)}</b><span class="sub">${kg(KT.workoutVolume(w))}kg</span></div></button>`).join('')}</div>` : '<div class="card sub">まだ記録がありません</div>');
   },
   pick() {
     const used = new Set(session().items.map(it => it.exId));
@@ -865,7 +888,7 @@ const SHEETS = {
   },
   day(sh) {
     const list = db.workouts.filter(w => w.date === sh.d);
-    const add = sh.d <= today() ? `<h2>この日に記録を追加</h2><div class="stack">${PARTS.map(p => `<button class="left" data-a="addPast" data-part="${p.id}" data-d="${sh.d}">${dot(p.id)}${p.name}</button>`).join('')}</div>` : '';
+    const add = sh.d <= today() ? `<h2>この日に記録を追加</h2><div class="stack">${freeButton('addPast', sh.d)}${PARTS.map(p => `<button class="left" data-a="addPast" data-part="${p.id}" data-d="${sh.d}">${dot(p.id)}${p.name}</button>`).join('')}</div>` : '';
     return back(dateLabel(sh.d)) + (list.map(w => workoutHtml(w, true)).join('') || '<div class="card sub">記録はありません</div>') + add;
   },
   run(sh) {
@@ -875,7 +898,7 @@ const SHEETS = {
   },
   summary(sh) {
     const w = db.workouts.find(x => x.id === sh.id), vol = KT.workoutVolume(w), recs = KT.judgeWorkout(db.workouts, w);
-    const last = KT.sortWorkouts(KT.before(db.workouts, w)).reverse().find(x => x.part === w.part && x.items);
+    const last = KT.sortWorkouts(KT.before(db.workouts, w)).reverse().find(x => !w.free && !x.free && x.part === w.part && x.items);
     const diff = last ? vol - KT.workoutVolume(last) : 0, week = KT.weekStart(today());
     const list = Object.entries(recs).filter(([, r]) => r.level > 1).map(([key, r]) => `<div style="margin-top:8px"><span class="tag">★</span> <b>${esc(exercise(w.items[key.split('-')[0]].exId).name)}</b><br>${esc(r.kind)} ${r.from} → ${r.to}${r.unit}</div>`).join('');
     return `<h1>おつかれさま！</h1><div class="card"><div class="sub">今日の総負荷量</div><div class="big">${kg(vol)}<small>kg</small></div>${last ? `<div class="sub">前回の${part(w.part).name}（${md(last.date)}）より ${signed(diff)}kg</div>` : ''}</div>
@@ -920,8 +943,6 @@ function render(toTop) {
 function refreshRow(i, j) {
   $(`#s-${i}-${j}`).outerHTML = rowHtml(i, j, KT.judgeWorkout(db.workouts, session(), isDone));
   $('#vol').textContent = kg(sessionVolume(session())) + 'kg';
-  const s = session().items[i].sets[j];
-  document.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', +b.dataset.v === s[b.dataset.f2]));
 }
 const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(Math.max(r.top + r.height / 2, 0), innerHeight) }; };
 // 開いた入力欄が下のタイマーやタブに隠れるときは、行が見える範囲で上へずらす
@@ -948,7 +969,7 @@ const A = {
   sheet(d) { openSheet({ t: d.t }); },
   close: closeSheet,
   fxClose() { if (Date.now() - fxOpenedAt > DOUBLE_TAP_MS) closeFx(); },
-  tryFx() { unlockAudio(); bigFx('最大重量 更新！', '72.5kg', '（お試し）\n70kg → 72.5kg', { x: innerWidth / 2, y: innerHeight * .4 }); },
+  tryFx(d) { unlockAudio(); bigFx('最大重量 更新！', '72.5kg', '（お試し）\n70kg → 72.5kg', { x: innerWidth / 2, y: innerHeight * .4 }, d.v); },
 
   start(d) { beginLive(newSession(d.part, today(), true)); render(true); },
   open(d) {
@@ -966,31 +987,16 @@ const A = {
     render();
     document.querySelectorAll('.item')[ui.open].scrollIntoView({ block: 'start' });
   },
-  edit(d, target) {
+  edit(d) {
     const same = ui.edit && ui.edit.i === +d.i && ui.edit.j === +d.j;
-    ui.edit = same ? null : { i: +d.i, j: +d.j, step: target.closest('[data-step]') ? 'r' : 'w' };
+    ui.edit = same ? null : { i: +d.i, j: +d.j };
     render();
     revealEditor();
-  },
-  step(d) { ui.edit.step = d.v; render(); },
-  freeInput() { ui.edit.free = true; render(); revealEditor(); },
-  tap(d) {
-    const i = +d.i, j = +d.j;
-    if (d.f2 === 'w') {
-      changeSet(i, j, 'w', +d.v);
-      Object.assign(ui.edit, { step: 'r', at: Date.now() });
-      return render();
-    }
-    if (Date.now() - (ui.edit.at || 0) < DOUBLE_TAP_MS) return;
-    changeSet(i, j, 'r', +d.v);
-    if (!session().items[i].sets[j].done) return A.check(d);
-    ui.edit = null; // 記録済みのセットは、値を直して閉じるだけ
-    render();
   },
   check(d) {
     const i = +d.i, j = +d.j, it = session().items[i], s = it.sets[j];
     if (s.done) { s.done = false; s.at = 0; saveSession(); return render(); }
-    if (!validSet(s)) { ui.edit = { i, j, step: s.w === null ? 'w' : 'r' }; notice('重さと回数を入れてください', true); return render(); }
+    if (!validSet(s)) { ui.edit = { i, j }; notice('重さと回数を入れてください', true); return render(); }
     s.done = true;
     s.at = Date.now();
     it.skip = false;
@@ -1009,7 +1015,12 @@ const A = {
     if (rec.level === 3) bigFx('最大重量 更新！', `${rec.to}kg`, `${exercise(it.exId).name}\n${rec.from}kg → ${rec.to}kg\n${signed(Math.round((rec.to - rec.from) * 100) / 100)}kg`, centerOf($(`#s-${i}-${j}`)));
     if (rec.level === 2) { notice(`自己ベスト！ ${rec.kind} ${rec.from} → ${rec.to}${rec.unit}`); play(SOUND_MID); }
   },
-  set(d) { changeSet(+d.i, +d.j, d.f2, +d.v); render(); },
+  copySet(d) {
+    const i = +d.i, j = +d.j, src = copySource(session().items[i], j);
+    changeSet(i, j, 'w', src.w);
+    changeSet(i, j, 'r', src.r);
+    render();
+  },
   bump(d) {
     const now = session().items[+d.i].sets[+d.j][d.f2] ?? 0, min = d.f2 === 'r' ? 1 : 0;
     changeSet(+d.i, +d.j, d.f2, Math.max(min, Math.round((now + +d.n) * 100) / 100));
@@ -1048,7 +1059,7 @@ const A = {
     const s = db.draft, items = cleanItems(s);
     if (!items.length) return notice('まだ1セットも記録していません', true);
     if (s.items.some(it => !it.skip && it.sets.some(x => !x.done)) && !confirm('✓を押していないセットは保存されません。終了しますか？')) return;
-    const w = { id: s.id, type: 'gym', date: s.date, part: s.part, startedAt: s.startedAt, endedAt: Date.now(), memo: s.memo, items };
+    const w = workoutOf(s, items, Date.now());
     if (!goalReached(() => putWorkout(w))) return;
     db.draft = null;
     save('draft', null);
@@ -1062,7 +1073,7 @@ const A = {
   savePast() {
     const s = ui.past, items = cleanItems(s);
     if (!items.length) return notice('✓を押したセットがありません', true);
-    if (!putWorkout({ id: s.id, type: 'gym', date: s.date, part: s.part, startedAt: s.startedAt, endedAt: s.endedAt || 0, memo: s.memo, items })) return;
+    if (!putWorkout(workoutOf(s, items, s.endedAt || 0))) return;
     ui.past = null; ui.tab = 'cal'; ui.month = s.date.slice(0, 7);
     openSheet({ t: 'day', d: s.date });
   },
@@ -1095,7 +1106,7 @@ const A = {
     if (!confirmReplaceDraft()) return;
     const w = db.workouts.find(x => x.id === d.id);
     const items = w.items.map(it => ({ exId: it.exId, memo: '', skip: false, sets: it.sets.map(s => ({ w: s.w, r: s.r, drop: s.drop, done: false, at: 0 })) }));
-    beginLive({ id: uid(), type: 'gym', date: today(), part: w.part, startedAt: Date.now(), memo: '', timer: null, items });
+    beginLive({ id: uid(), type: 'gym', date: today(), part: w.part, ...(w.free ? { free: true } : {}), startedAt: Date.now(), memo: '', timer: null, items });
     render(true);
   },
   delW(d) {
@@ -1174,7 +1185,7 @@ function applyData(exercises, workouts, settings, message) {
   }
   Object.assign(db, { exercises, workouts });
   if (settings) {
-    db.settings = { ...db.settings, rest: settings.rest ?? db.settings.rest, sound: settings.sound, input: settings.input ?? db.settings.input, fx: settings.fx ?? db.settings.fx, goals: settings.goals.length ? settings.goals : db.settings.goals };
+    db.settings = { ...db.settings, rest: settings.rest ?? db.settings.rest, sound: settings.sound, fx: settings.fx ?? db.settings.fx, goals: settings.goals.length ? settings.goals : db.settings.goals };
     save('settings', db.settings);
   }
   if (db.draft && db.draft.items.some(it => !exercises.some(e => e.id === it.exId))) { db.draft = null; save('draft', null); }
@@ -1198,13 +1209,15 @@ const F = {
     save('settings', db.settings);
   },
   rest(v) { const n = num(v); if (n >= 5 && n <= 3600) { db.settings.rest = Math.round(n); save('settings', db.settings); } },
-  option(v, d) { db.settings[d.k] = v; save('settings', db.settings); },
+  option(v, d) { db.settings[d.k] = v; save('settings', db.settings); render(); },
   sound(v, d, el) { db.settings.sound = el.checked; save('settings', db.settings); },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
-  if (el && !el.disabled) A[el.dataset.a](el.dataset, e.target);
+  if (el && !el.disabled) A[el.dataset.a](el.dataset);
 });
+// 重さ・回数は、前の値を消さずにそのまま打ち直せるよう全体を選ぶ
+document.addEventListener('focusin', e => { if (e.target.matches('.step input')) e.target.select(); });
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.f) F[el.dataset.f](el.value, el.dataset, el);
